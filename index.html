@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KkotThreads Studio — A second storefront and a Pinterest pipeline for digital sellers</title>
+<meta name="description" content="A second storefront on Gumroad or Payhip and a Pinterest traffic pipeline, set up for digital sellers. Your Etsy shop stays exactly as it is — no links or messages inside Etsy, ever.">
+<meta name="theme-color" content="#F7F3EC">
+<meta property="og:title" content="Give your Etsy shop a safety net — a second storefront and a Pinterest pipeline, set up for you.">
+<meta property="og:description" content="Done-for-you Gumroad or Payhip store and a 10-pin Pinterest launch. Your Etsy shop stays exactly as it is. Not affiliated with Etsy.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110F'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23F7F3EC' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+/* ---------- fonts (self-hosted, no CDN) ---------- */
+@font-face{font-family:"Instrument Serif";src:url("assets/instrument-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("assets/instrument-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"JBMono";src:url("assets/mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JBMono";src:url("assets/mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
+
+/* ---------- tokens ---------- */
+:root{
+  --paper:#F7F3EC; --paper-2:#F1EBE0; --card:#FCFAF6;
+  --ink:#141210; --ink-soft:#2A2622; --muted:#6C6358; --faint:#8C8377;
+  --line:#DCD2C3; --line-soft:#E7DFD2;
+  --clay:#8F3B22; --clay-ink:#7A3018; --clay-soft:#F0E2D8;
+  --forest:#1E2B25; --cream:#F4EFE5;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JBMono",ui-monospace,"SF Mono",Menlo,monospace;
+  --gut:clamp(18px,5vw,48px);
+  --maxw:1160px;
+  --r:3px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+img{max-width:100%;display:block}
+a{color:var(--clay-ink);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+
+/* ---------- type helpers ---------- */
+.eyebrow{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+@media (max-width:700px){.eyebrow::after{display:none}}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec-num{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--clay);text-transform:uppercase}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.9vw,46px);line-height:1.1;letter-spacing:-.012em}
+h3{font-size:24px;line-height:1.2}
+p{margin:0 0 1em}
+.lede{font-size:clamp(17px,1.6vw,19.5px);line-height:1.62;color:var(--ink-soft)}
+.small{font-size:14px;line-height:1.55}
+.tiny{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+
+/* ---------- header ---------- */
+.site-head{
+  position:sticky;top:0;z-index:60;background:rgba(247,243,236,.86);
+  backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line);
+}
+.head-in{display:flex;align-items:center;gap:clamp(14px,3vw,38px);height:66px}
+.brand{display:flex;align-items:baseline;gap:10px;color:var(--ink);text-decoration:none}
+.brand b{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:.005em}
+.brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;gap:26px;margin-left:auto}
+.nav a{font-size:13.5px;color:var(--ink-soft);letter-spacing:.01em}
+.nav a:hover{color:var(--clay-ink);text-decoration:none}
+.head-cta{
+  font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.01em;
+  background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:var(--r);
+  white-space:nowrap;transition:background .18s ease
+}
+.head-cta:hover{background:var(--clay-ink);text-decoration:none}
+@media (max-width:820px){.nav{display:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(44px,7vw,92px) 0 clamp(30px,4vw,46px);position:relative}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:start}
+.hero h1{font-size:clamp(38px,5.3vw,66px);line-height:1.04;letter-spacing:-.012em;margin:18px 0 0}
+.hero h1 br{display:none}
+@media (min-width:1020px){.hero h1 br{display:inline}}
+.hero h1 em{font-style:normal;color:var(--clay-ink);white-space:nowrap}
+.hero .lede{margin-top:22px;max-width:36em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-family:var(--sans);font-size:14.5px;font-weight:500;letter-spacing:.005em;
+  padding:14px 22px;border-radius:var(--r);border:1px solid var(--ink);
+  background:var(--ink);color:var(--cream);cursor:pointer;
+  transition:transform .12s ease,background .18s ease,color .18s ease,border-color .18s ease;
+  text-decoration:none;line-height:1.2
+}
+.btn:hover{background:var(--clay-ink);border-color:var(--clay-ink);text-decoration:none;transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--card);color:var(--clay-ink);border-color:var(--clay)}
+.btn.small{padding:11px 17px;font-size:13.5px}
+.btn.block{width:100%}
+.arrow{font-family:var(--mono);font-size:13px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line-soft)}
+.trust span{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.trust span::before{content:"";width:5px;height:5px;background:var(--clay);border-radius:50%;flex:none}
+
+/* hero side note card */
+.side{
+  border:1px solid var(--line);background:var(--card);padding:22px 22px 20px;border-radius:var(--r);
+  position:relative;
+}
+.side::before{content:"";position:absolute;inset:6px;border:1px solid var(--line-soft);border-radius:2px;pointer-events:none}
+.side h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);font-weight:500}
+.side ul{list-style:none;margin:14px 0 0;padding:0;font-size:14px;line-height:1.5}
+.side li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.side li:first-child{border-top:0;padding-top:0}
+.side li b{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:400;flex:none;width:20px;padding-top:2px}
+.side .side-note{margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.side{order:3}}
+
+/* ---------- guardrail band ---------- */
+.band{background:var(--forest);color:var(--cream);position:relative;overflow:hidden}
+.band-in{padding:clamp(34px,5vw,54px) 0}
+.band .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#B9C7BC;display:flex;align-items:center;gap:10px}
+.band .kicker::before{content:"";width:26px;height:1px;background:#6C8073}
+.band h2{color:var(--cream);font-size:clamp(24px,3vw,34px);line-height:1.18;margin:16px 0 0;max-width:26em}
+.band h2 em{font-style:normal;color:#E9C9AE}
+.band .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(22px,4vw,54px);align-items:end}
+.band .note{font-size:13.5px;line-height:1.55;color:#C9D3CB;border-left:1px solid #4A5C50;padding-left:16px}
+.band .note b{color:var(--cream);font-weight:500}
+@media (max-width:820px){.band .row{grid-template-columns:1fr}}
+
+/* ---------- sections ---------- */
+section{scroll-margin-top:80px}
+.sec{padding:clamp(56px,8vw,104px) 0}
+.sec.tight{padding-top:clamp(34px,5vw,56px)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,60px);align-items:end;margin-bottom:clamp(30px,4vw,46px)}
+.sec-head .lede{margin:0}
+@media (max-width:820px){.sec-head{grid-template-columns:1fr}}
+
+/* reasons */
+.reasons{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.reason{background:var(--card);padding:clamp(22px,2.4vw,30px)}
+.reason .n{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--clay)}
+.reason h3{margin:12px 0 10px;font-size:23px}
+.reason p{font-size:14.5px;line-height:1.62;color:var(--ink-soft);margin:0}
+@media (max-width:860px){.reasons{grid-template-columns:1fr}}
+
+/* ---------- packages ---------- */
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,20px);align-items:stretch}
+.pack{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:clamp(22px,2.4vw,28px);display:flex;flex-direction:column;position:relative;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease
+}
+.pack:hover{border-color:#CBBDA9;box-shadow:0 12px 30px -22px rgba(20,18,16,.5)}
+.pack.feature{background:#171412;color:var(--cream);border-color:#2E2823}
+.pack.feature .p-name,.pack.feature .p-price{color:var(--cream)}
+.pack .p-tag{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--clay);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pack.feature .p-tag{color:#E0B694}
+.pack .p-name{font-family:var(--serif);font-size:25px;line-height:1.12;letter-spacing:-.005em}
+.pack .p-price{font-family:var(--serif);font-size:50px;line-height:1;letter-spacing:-.01em;margin-top:12px}
+.pack .p-price small{font-family:var(--sans);font-size:13px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:8px}
+.pack.feature .p-price small{color:#B8AFA4}
+.pack .p-was{font-size:13px;color:var(--muted);margin-top:7px}
+.pack.feature .p-was{color:#A79D92}
+.pack .p-was s{opacity:.75}
+.pack .p-eta{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--forest);margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft)}
+.pack.feature .p-eta{color:#E0B694;border-top-color:#332C26}
+.pack ul{list-style:none;padding:0;margin:20px 0 0;font-size:14px;line-height:1.45;flex:1}
+.pack li{position:relative;padding:7px 0 7px 20px;border-top:1px solid var(--line-soft)}
+.pack.feature li{border-top-color:#332C26}
+.pack li:first-child{border-top:0}
+.pack li::before{content:"—";position:absolute;left:0;top:7px;font-family:var(--mono);color:var(--clay);font-size:12px;line-height:1.45}
+.pack.feature li::before{color:#E0B694}
+.pack li b{font-weight:600}
+.pack .p-cta{margin-top:22px}
+.pack.feature .btn{background:var(--cream);color:#141210;border-color:var(--cream)}
+.pack.feature .btn:hover{background:#fff;border-color:#fff;color:#141210}
+.pack .p-note{font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:10px;font-family:var(--mono);letter-spacing:.01em}
+.pack.feature .p-note{color:#A79D92}
+.badge-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#C2703F;margin-right:6px;vertical-align:1px}
+@media (max-width:900px){.packs{grid-template-columns:1fr}}
+
+/* ---------- rules / limits ---------- */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,40px)}
+.rule h3{font-size:21px;margin:12px 0 12px}
+.rule ul{list-style:none;padding:0;margin:0;font-size:14px;line-height:1.5;color:var(--ink-soft)}
+.rule li{padding:8px 0;border-top:1px solid var(--line-soft);display:flex;gap:9px}
+.rule li:first-child{border-top:0}
+.rule .x{font-family:var(--mono);color:var(--clay);flex:none;font-size:12px;padding-top:2px}
+@media (max-width:880px){.rules{grid-template-columns:1fr}}
+
+/* ---------- process ---------- */
+.steps{border-top:1px solid var(--line);margin-top:8px}
+.step{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.15fr);gap:clamp(14px,3vw,36px);padding:22px 0;border-bottom:1px solid var(--line-soft);align-items:baseline}
+.step .when{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
+.step h3{font-size:22px}
+.step p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink-soft)}
+@media (max-width:780px){.step{grid-template-columns:1fr;gap:6px}}
+
+/* ---------- fit ---------- */
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:clamp(30px,4vw,48px)}
+.fit > div{background:var(--paper-2);padding:clamp(20px,2.4vw,28px)}
+.fit h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:12px}
+.fit ul{list-style:none;margin:0;padding:0;font-size:14.5px;line-height:1.5}
+.fit li{display:flex;gap:10px;padding:5px 0}
+.fit .yes li::before{content:"✓";color:#3F6B4F;font-family:var(--mono);font-size:12px;padding-top:2px}
+.fit .no li::before{content:"×";color:var(--clay);font-family:var(--mono);font-size:13px;padding-top:1px}
+@media (max-width:760px){.fit{grid-template-columns:1fr}}
+
+/* ---------- portfolio ---------- */
+.works{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,2vw,18px)}
+.work{
+  display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:clamp(20px,2.2vw,26px);transition:border-color .18s,transform .18s,box-shadow .18s;
+  color:inherit
+}
+.work:hover{border-color:#C9B9A2;text-decoration:none;transform:translateY(-2px);box-shadow:0 16px 34px -26px rgba(20,18,16,.55)}
+.work .w-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.work .w-kind{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay)}
+.work .w-go{font-family:var(--mono);font-size:12px;color:var(--muted);transition:color .18s}
+.work:hover .w-go{color:var(--clay-ink)}
+.work h3{font-size:24px;line-height:1.16}
+.work p{font-size:14px;line-height:1.55;color:var(--ink-soft);margin:0}
+.work .w-url{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:auto;padding-top:6px;word-break:break-all}
+.works .wide{grid-column:1 / -1}
+@media (max-width:760px){.works{grid-template-columns:1fr}}
+
+/* ---------- brief form ---------- */
+.brief-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media (max-width:920px){.brief-wrap{grid-template-columns:1fr}}
+.form{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,3vw,32px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media (max-width:700px){.grid3{grid-template-columns:1fr}}
+.form-sep{font-size:12.5px;color:var(--muted);margin:18px 0 4px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.q{border-top:1px solid var(--line-soft);padding-top:15px;margin-top:15px}
+.q .grid2,.q .grid3{margin-top:2px}
+.q .field:last-child{margin-bottom:0}
+.q-n{display:flex;gap:9px;align-items:baseline;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+.q-n span{color:var(--clay);font-size:10px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative;display:inline-flex}
+.choice input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.choice span{font-size:13px;line-height:1;padding:10px 14px;border:1px solid var(--line);border-radius:2px;
+  background:var(--paper);cursor:pointer;transition:background .15s,color .15s,border-color .15s;white-space:nowrap}
+.choice input:checked+span{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.choice input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.choice:hover span{border-color:#C9B9A2}
+@media (max-width:620px){.grid2{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field label .opt{text-transform:none;letter-spacing:0;color:var(--faint);font-family:var(--sans);font-size:11px}
+.field input,.field select,.field textarea{
+  font-family:var(--sans);font-size:15px;color:var(--ink);background:var(--paper);
+  border:1px solid var(--line);border-radius:2px;padding:11px 12px;width:100%;
+  transition:border-color .15s,box-shadow .15s;appearance:none
+}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 5 5-5' fill='none' stroke='%236C6358' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.field textarea{resize:vertical;min-height:78px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--clay);box-shadow:0 0 0 3px rgba(143,59,34,.1)}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line-soft)}
+.form-note{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:1.5}
+.preview{position:sticky;top:86px}
+@media (max-width:920px){.preview{position:static}}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.preview-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.preview pre{
+  margin:0;background:#171412;color:#E8E1D5;border-radius:var(--r);padding:20px 18px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+  min-height:280px;max-height:440px;overflow:auto;border:1px solid #2E2823
+}
+.preview pre .ph{color:#8A8074}
+.copied{background:#3F6B4F!important;border-color:#3F6B4F!important;color:#fff!important}
+
+/* ---------- faq ---------- */
+.faq{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line-soft);padding:16px 0}
+details summary{
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+  font-family:var(--serif);font-size:20px;line-height:1.3;letter-spacing:-.005em
+}
+details summary::-webkit-details-marker{display:none}
+details summary .plus{font-family:var(--mono);font-size:15px;color:var(--clay);flex:none;transition:transform .18s}
+details[open] summary .plus{transform:rotate(45deg)}
+details .a{padding:10px 0 2px;font-size:14.5px;line-height:1.65;color:var(--ink-soft);max-width:60ch}
+details .a p:last-child{margin-bottom:0}
+
+/* ---------- footer ---------- */
+.foot{background:#171412;color:#CFC7BB;padding:clamp(40px,6vw,62px) 0 40px;margin-top:0}
+.foot .f-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.foot .f-brand{font-family:var(--serif);font-size:27px;color:var(--cream);letter-spacing:.005em}
+.foot .f-brand span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8A8074;margin-top:8px}
+.foot a{color:#E3D6C4}
+.foot .f-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px}
+.foot .f-note{margin-top:32px;padding-top:20px;border-top:1px solid #2E2823;font-size:11.5px;line-height:1.7;color:#8A8074;max-width:70ch}
+.foot .f-note b{color:#B7AC9D;font-weight:500}
+
+/* ---------- rhythm reset: <p> used as a label or a number ---------- */
+.pack p,.band p,.side p,.reason .n,.step .when,.p-tag,.eyebrow,.sec-num,.kicker,
+.preview-head span,.form-note,.w-kind,.w-go,.w-url{margin:0}
+.pack .p-note{margin-top:10px}
+.pack .p-was{margin-top:7px}
+.hero .trust span,.fit h4,.foot .f-brand{margin:0}
+/* ---------- misc ---------- */
+.to-top{position:fixed;right:18px;bottom:18px;z-index:50;width:40px;height:40px;border-radius:50%;
+  background:var(--ink);color:var(--cream);display:none;place-items:center;font-family:var(--mono);font-size:14px;border:0;cursor:pointer}
+.to-top.on{display:grid}
+@media (max-width:700px){.to-top{display:none!important}}
+@media print{.site-head,.to-top,.hero-actions,.form-actions{display:none}}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top"><b>KkotThreads</b><span>Studio</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#why">Why a second store</a>
+      <a href="#packages">Packages</a>
+      <a href="#process">Process</a>
+      <a href="#work">Work</a>
+      <a href="#start">Start a brief</a>
+    </nav>
+    <a class="head-cta" href="#start">Start a brief</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">For digital sellers · Etsy · Gumroad · Payhip</p>
+        <h1>Give your Etsy shop<br> a <em>safety net</em>.</h1>
+        <p class="lede">
+          A second storefront and a Pinterest traffic pipeline for digital sellers, set up for you.
+          Your Etsy shop stays exactly as it is — no links or messages inside Etsy, ever.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="#packages">Book a beta setup — $99 <span class="arrow">→</span></a>
+          <a class="btn ghost" href="#packages">Self-setup kit — $29</a>
+        </div>
+        <div class="trust">
+          <span>Starter in 48 hours</span>
+          <span>Full build in 5 business days</span>
+          <span>No passwords shared</span>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Delivery summary">
+        <h4>What lands in your inbox</h4>
+        <ul>
+          <li><b>01</b><span>A branded store profile and a delivery-ready product set</span></li>
+          <li><b>02</b><span>A Pinterest business account with boards and 10 SEO-built pins</span></li>
+          <li><b>03</b><span>A handover checklist: what to post weekly, what to ignore</span></li>
+        </ul>
+        <p class="side-note">Starter in 48 hours · Full in 5 business days. Your Etsy shop is never touched.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GUARDRAIL -->
+  <div class="band" id="etsy-safe">
+    <div class="wrap band-in">
+      <div class="row">
+        <div>
+          <p class="kicker">Etsy compliance, in plain language</p>
+          <h2>100% Etsy-Safe: we never ask you to divert Etsy buyers or edit your Etsy listings.
+            Traffic comes <em>strictly</em> from Pinterest &amp; external channels.</h2>
+        </div>
+        <p class="note">
+          <b>And no sales promises.</b> No revenue or traffic guarantees, from us or from anyone honest.
+          What you get is infrastructure: a second storefront you own, and a channel that does not
+          depend on one platform's search ranking.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY -->
+  <section class="sec" id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">01 — The case</p>
+          <h2>Why digital sellers keep a second storefront</h2>
+        </div>
+        <p class="lede">
+          Not because Etsy is broken. Because a single channel carries all of your risk: the fees,
+          the ranking, the policy inbox. A second store costs you nothing to hold open — and it is
+          the part you control.
+        </p>
+      </div>
+
+      <div class="reasons">
+        <article class="reason">
+          <p class="n">/ 01</p>
+          <h3>Fees you can price against</h3>
+          <p>Etsy stacks a transaction fee, payment processing, listing fees and often offsite ads
+            into one sale. Gumroad and Payhip run a flatter structure, so you can see your net per
+            file and price the same product for both shops without guessing.</p>
+        </article>
+        <article class="reason">
+          <p class="n">/ 02</p>
+          <h3>One policy email from dark</h3>
+          <p>A takedown, a suspension or a rule change can hide a whole catalogue overnight. A store
+            you own on a second platform keeps your shopfront reachable while you sort it out — and
+            keeps your buyers able to find you.</p>
+        </article>
+        <article class="reason">
+          <p class="n">/ 03</p>
+          <h3>Traffic that isn't rented</h3>
+          <p>Etsy search is rented attention. Pinterest is a search engine too, and the pins keep
+            working for months. They point at a link you control: your store, your list, your rules.</p>
+        </article>
+      </div>
+      <p class="tiny" style="margin-top:16px">Fee structures change. We set your store up against the platform's current fee page, and we tell you what it says on the day.</p>
+    </div>
+  </section>
+
+  <!-- PACKAGES -->
+  <section class="sec" id="packages" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">02 — Packages</p>
+          <h2>Three ways in: do it yourself, done with you, done for you</h2>
+        </div>
+        <p class="lede">
+          Every package starts from the files you already have. Nothing here edits, redirects or
+          re-lists anything on Etsy.
+        </p>
+      </div>
+
+      <div class="packs">
+        <!-- $29 -->
+        <article class="pack" id="pack-kit">
+          <p class="p-tag"><span>01 · Self-setup</span><span class="mono">PDF</span></p>
+          <h3 class="p-name">Self-Setup Kit</h3>
+          <p class="p-price">$29 <small>one-time</small></p>
+          <p class="p-was">Instant download · delivered immediately</p>
+          <ul>
+            <li>16-page playbook: second store, delivery, refund-proof onboarding</li>
+            <li>Gumroad &amp; Payhip setup checklist, field by field</li>
+            <li>10 Pinterest SEO title + description templates</li>
+            <li>Etsy policy guardrail sheet — do's and don'ts</li>
+            <li>48-hour launch checklist you can tick off yourself</li>
+            <li>Onboarding email template for digital buyers</li>
+          </ul>
+          <div class="p-cta">
+            <a class="btn ghost block" href="https://kkotthreads.gumroad.com/l/second-store-kit" target="_blank" rel="noopener">Get the kit — $29 <span class="arrow">→</span></a>
+            <p class="p-note">Checkout on Gumroad · instant download</p>
+          </div>
+        </article>
+
+        <!-- $99 beta -->
+        <article class="pack feature" id="pack-beta">
+          <p class="p-tag"><span>02 · Done for you</span><span><span class="badge-dot"></span>3 slots</span></p>
+          <h3 class="p-name">Beta Setup Slot</h3>
+          <p class="p-price">$99 <small>one-time</small></p>
+          <p class="p-was"><s>$149 Starter</s> · beta price, one testimonial</p>
+          <p class="p-eta">Delivered in 48 hours</p>
+          <ul>
+            <li>Store branding: profile, banner, about, policy pages</li>
+            <li>Up to <b>10 products</b> uploaded from the files you send</li>
+            <li>Pinterest business account set up, boards structured</li>
+            <li><b>10 pins</b> designed and scheduled with SEO copy</li>
+            <li>Delivery settings, refund policy, receipt notes</li>
+            <li>Handover checklist + walkthrough, one revision round</li>
+          </ul>
+          <div class="p-cta">
+            <a class="btn block" href="https://kkotthreads.gumroad.com/l/second-store-beta" target="_blank" rel="noopener">Claim a beta slot — $99 <span class="arrow">→</span></a>
+            <p class="p-note">Beta terms: $99 in exchange for a short testimonial you're happy to have published.</p>
+          </div>
+        </article>
+
+        <!-- $349 -->
+        <article class="pack" id="pack-growth">
+          <p class="p-tag"><span>03 · Done for you, wider</span><span class="mono">Growth</span></p>
+          <h3 class="p-name">Full Growth Setup</h3>
+          <p class="p-price">$349 <small>one-time</small></p>
+          <p class="p-was">For shops with 20+ files ready to move</p>
+          <p class="p-eta">Delivered in 5 business days</p>
+          <ul>
+            <li>Everything in the Beta Setup Slot</li>
+            <li>Up to <b>30 products</b> uploaded and organised</li>
+            <li><b>30 pins</b> + keyword board structure for the season</li>
+            <li>One free email-capture sample product, set up</li>
+            <li>14 days of Q&amp;A support after handover</li>
+            <li>Weekly pin rhythm written down for you</li>
+          </ul>
+          <div class="p-cta">
+            <a class="btn ghost block" href="#start">Start with a brief <span class="arrow">→</span></a>
+            <p class="p-note">Invoice sent after we confirm scope and files · larger catalogue, longer build</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="tiny" style="margin-top:22px;max-width:74ch">
+        Prices are in USD, one payment, no subscription. A second store's own fees (Gumroad or Payhip
+        commission, card processing, Pinterest ads if you ever run them) are paid by you to those
+        platforms and are not included.
+      </p>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="sec" id="terms">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">03 — The fine print, up front</p>
+          <h2>What we don't do, what you get back, who holds the keys</h2>
+        </div>
+        <p class="lede">
+          Read this before you buy. It is the same wording we use in the delivery note, so there is
+          nothing new later.
+        </p>
+      </div>
+
+      <div class="rules">
+        <div class="rule">
+          <p class="sec-num" style="color:var(--muted)">/ Not included</p>
+          <h3>Out of scope</h3>
+          <ul>
+            <li><span class="x">×</span><span>Revenue or traffic guarantees of any kind</span></li>
+            <li><span class="x">×</span><span>Editing, re-listing or optimising anything on Etsy</span></li>
+            <li><span class="x">×</span><span>Redirecting or diverting Etsy buyers to the new store</span></li>
+            <li><span class="x">×</span><span>Custom logo design (we work with the brand you have)</span></li>
+            <li><span class="x">×</span><span>Physical product, shipping or fulfilment setup</span></li>
+            <li><span class="x">×</span><span>Ongoing pinning after handover — available separately</span></li>
+          </ul>
+        </div>
+        <div class="rule">
+          <p class="sec-num" style="color:var(--muted)">/ Refund</p>
+          <h3>Refund &amp; revisions</h3>
+          <ul>
+            <li><span class="x">→</span><span><b>100% refund before work starts.</b> Change your mind the same day, no explanation needed.</span></li>
+            <li><span class="x">→</span><span>One revision round after delivery, on anything we built.</span></li>
+            <li><span class="x">→</span><span>Once accounts and files are handed over and the scope is delivered, the work is yours to keep.</span></li>
+            <li><span class="x">→</span><span>The $29 kit is a digital download: refundable only if the file is broken or not as described.</span></li>
+          </ul>
+        </div>
+        <div class="rule">
+          <p class="sec-num" style="color:var(--muted)">/ Account security</p>
+          <h3>You keep the keys</h3>
+          <ul>
+            <li><span class="x">→</span><span><b>You keep full ownership</b> of the store, the Pinterest account and every file.</span></li>
+            <li><span class="x">→</span><span>Work happens through a collaborator invite or a shared screen — never a password.</span></li>
+            <li><span class="x">→</span><span>We never ask for your Etsy login, and we cannot access your Etsy shop.</span></li>
+            <li><span class="x">→</span><span>Access is removed at handover. Nothing of yours stays on our side.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="sec" id="process" style="background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">04 — The build</p>
+          <h2>From brief to handover, on a timetable you can see</h2>
+        </div>
+        <p class="lede">
+          The clock starts when I have your files and your brand notes — not when you pay. Starter
+          and Beta are delivered in 48 hours; the Full Growth build runs the same five steps across
+          five business days. If something is missing, I tell you the same day instead of waiting to
+          ask.
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <p class="when">Step 0</p>
+          <h3>Send the brief</h3>
+          <p>Two minutes with the form below. Category, product count, brand colours, a sample file
+            link. If you have a shop already, the link to it.</p>
+        </div>
+        <div class="step">
+          <p class="when">Day 1 · AM</p>
+          <h3>Kick-off and file check</h3>
+          <p>I confirm scope, list anything unusable (wrong file type, missing licence, oversized
+            uploads) and send the collaborator invite for Gumroad or Payhip.</p>
+        </div>
+        <div class="step">
+          <p class="when">Day 1 · PM</p>
+          <h3>Store build</h3>
+          <p>Profile and banner, product pages with your copy tightened, delivery files attached,
+            refund policy and receipt notes written. First preview link sent to you.</p>
+        </div>
+        <div class="step">
+          <p class="when">Day 2 · AM</p>
+          <h3>Pinterest setup and pins</h3>
+          <p>Business account, profile, board structure around your three strongest keywords, ten
+            pins designed from your product images with SEO titles and descriptions.</p>
+        </div>
+        <div class="step">
+          <p class="when">Day 2 · PM</p>
+          <h3>Handover</h3>
+          <p>Checklist, walkthrough, one revision round, access removed. You leave with a store
+            that's live and a weekly pin rhythm written down.</p>
+        </div>
+      </div>
+
+      <p class="tiny" style="margin-top:14px">Starter &amp; Beta: 48 hours from the moment files and
+        brand notes are complete. Full Growth: 5 business days, because thirty products and thirty pins
+        do not fit into two.</p>
+
+      <div class="fit">
+        <div class="yes">
+          <h4>Good fit</h4>
+          <ul>
+            <li>You already sell digital files and have 10 or more of them</li>
+            <li>You want a second store without learning a new platform this month</li>
+            <li>Your files are yours: patterns, printables, planners, art you made</li>
+            <li>You can answer a brief and send files within a day</li>
+          </ul>
+        </div>
+        <div class="no">
+          <h4>Not a fit</h4>
+          <ul>
+            <li>You're starting from zero products — start with the $29 kit instead</li>
+            <li>You want someone to run paid ads or promise sales numbers</li>
+            <li>You need physical fulfilment, print-on-demand or shipping</li>
+            <li>You want your Etsy shop changed or your Etsy buyers moved — we don't do either</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="sec" id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">05 — Live work</p>
+          <h2>Not a template portfolio. These are running right now.</h2>
+        </div>
+        <p class="lede">
+          Every link below is a product or account we built and maintain ourselves — the same kind
+          of work you'd be buying. Open them; nothing is gated.
+        </p>
+      </div>
+
+      <div class="works">
+        <a class="work" href="https://0227kkot-dev.github.io/sellerkit-global/" target="_blank" rel="noopener">
+          <div class="w-top"><span class="w-kind">Web app · seller tooling</span><span class="w-go">Visit ↗</span></div>
+          <h3>SellerKit Global</h3>
+          <p>Five seller tools in one single-file app: print packing, CSV bridge between marketplaces,
+            QR thank-you cards, size cards and batch photo sorting. No server, no account, no uploads.</p>
+          <span class="w-url">0227kkot-dev.github.io/sellerkit-global</span>
+        </a>
+
+        <a class="work" href="https://0227kkot-dev.github.io/stitch-studio/" target="_blank" rel="noopener">
+          <div class="w-top"><span class="w-kind">Web app · pattern design</span><span class="w-go">Visit ↗</span></div>
+          <h3>Cross-Stitch Pattern Studio</h3>
+          <p>Photo to printable cross-stitch chart with thread matching, stitch-level editing and a
+            print-ready PDF — built for craft and pattern creators, in the browser.</p>
+          <span class="w-url">0227kkot-dev.github.io/stitch-studio</span>
+        </a>
+
+        <a class="work" href="https://0227kkot-dev.github.io/k-saju/" target="_blank" rel="noopener">
+          <div class="w-top"><span class="w-kind">Web app · paid product</span><span class="w-go">Visit ↗</span></div>
+          <h3>K-Saju</h3>
+          <p>A Korean four-pillars reading app, sold as a digital product with its own landing page
+            and checkout. An example of the packaging and copy side of the work.</p>
+          <span class="w-url">0227kkot-dev.github.io/k-saju</span>
+        </a>
+
+        <a class="work" href="https://kkotthreads.gumroad.com" target="_blank" rel="noopener">
+          <div class="w-top"><span class="w-kind">Storefront · our own</span><span class="w-go">Visit ↗</span></div>
+          <h3>KkotThreads on Gumroad</h3>
+          <p>Our own second storefront: product pages, cover art, delivery settings, refund policy
+            and a free sample product used as a lead magnet.</p>
+          <span class="w-url">kkotthreads.gumroad.com</span>
+        </a>
+
+        <a class="work wide" href="https://kr.pinterest.com/0227kkotthreads/" target="_blank" rel="noopener">
+          <div class="w-top"><span class="w-kind">Pinterest · the traffic side</span><span class="w-go">Visit ↗</span></div>
+          <h3>@0227kkotthreads</h3>
+          <p>The business account we pin from: boards built around product intent, vertical pins from
+            our own product images, keyword-led titles and descriptions. This is the shape your
+            account takes — with your products, your boards, your voice.</p>
+          <span class="w-url">kr.pinterest.com/0227kkotthreads</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRIEF -->
+  <section class="sec" id="start" style="background:var(--paper-2);border-top:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">06 — Start</p>
+          <h2>Write the brief here, send it in one click</h2>
+        </div>
+        <p class="lede">
+          Fill the fields and the brief writes itself as you go. Copy it into an email, or press send
+          and it opens in your mail app, ready for you to read once more before it goes.
+        </p>
+      </div>
+
+      <div class="brief-wrap">
+        <form class="form" id="briefForm" novalidate>
+          <div class="grid2">
+            <div class="field">
+              <label for="fName">Your name</label>
+              <input id="fName" name="name" type="text" autocomplete="name" placeholder="Maya R.">
+            </div>
+            <div class="field">
+              <label for="fEmail">Email</label>
+              <input id="fEmail" name="email" type="email" autocomplete="email" placeholder="you@yourshop.com">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fPack">Which package</label>
+            <select id="fPack" name="pack">
+              <option>Self-Setup Kit — $29</option>
+              <option selected>Beta Setup Slot — $99</option>
+              <option>Full Growth Setup — $349</option>
+              <option>Not sure — tell me what fits</option>
+            </select>
+          </div>
+
+          <p class="form-sep">Eight questions. Short answers are fine — you can send files later.</p>
+
+          <div class="q">
+            <p class="q-n"><span>01</span> Shop name &amp; category</p>
+            <div class="grid2">
+              <div class="field">
+                <label for="fShopName">Shop name</label>
+                <input id="fShopName" type="text" placeholder="Fern &amp; Fold">
+              </div>
+              <div class="field">
+                <label for="fCat">Category</label>
+                <select id="fCat">
+                  <option value="">Choose…</option>
+                  <option>Planners</option>
+                  <option>Patterns</option>
+                  <option>Printables</option>
+                  <option>Something else</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>02</span> Products, file formats &amp; a sample link</p>
+            <div class="grid3">
+              <div class="field">
+                <label for="fCount">How many products</label>
+                <select id="fCount">
+                  <option value="">Choose…</option>
+                  <option>1–9</option>
+                  <option>10–19</option>
+                  <option>20–29</option>
+                  <option>30+</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fFormats">File formats</label>
+                <input id="fFormats" type="text" placeholder="PDF, ZIP, PNG">
+              </div>
+              <div class="field">
+                <label for="fSample">Sample file link</label>
+                <input id="fSample" type="url" placeholder="drive.google.com/…">
+              </div>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>03</span> Preferred platform</p>
+            <div class="choices" role="radiogroup" aria-label="Preferred platform">
+              <label class="choice"><input type="radio" name="fPlatform" value="Gumroad"><span>Gumroad</span></label>
+              <label class="choice"><input type="radio" name="fPlatform" value="Payhip"><span>Payhip</span></label>
+              <label class="choice"><input type="radio" name="fPlatform" value="Not sure" checked><span>Not sure</span></label>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>04</span> Brand colours &amp; logo</p>
+            <div class="field">
+              <label for="fColors">Colours and style</label>
+              <textarea id="fColors" placeholder="Cream and sage, soft serif, calm…"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="fLogo">Logo availability</label>
+              <select id="fLogo">
+                <option value="">Choose…</option>
+                <option>Logo ready — I will send the file</option>
+                <option>Wordmark only — use the shop name</option>
+                <option>No logo — keep it text-only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>05</span> Existing Pinterest account?</p>
+            <div class="choices" role="radiogroup" aria-label="Existing Pinterest account">
+              <label class="choice"><input type="radio" name="fPinterest" value="Yes"><span>Yes</span></label>
+              <label class="choice"><input type="radio" name="fPinterest" value="No" checked><span>No</span></label>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>06</span> Email marketing service in use?</p>
+            <div class="choices" role="radiogroup" aria-label="Email marketing service">
+              <label class="choice"><input type="radio" name="fEmailTool" value="Yes"><span>Yes</span></label>
+              <label class="choice"><input type="radio" name="fEmailTool" value="No" checked><span>No</span></label>
+            </div>
+            <div class="field" style="margin:12px 0 0">
+              <label for="fEmailToolName">If yes, which one <span class="opt">optional</span></label>
+              <input id="fEmailToolName" type="text" placeholder="Mailchimp, Kit, Flodesk…">
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>07</span> Biggest pain point right now</p>
+            <div class="choices" role="radiogroup" aria-label="Biggest pain point">
+              <label class="choice"><input type="radio" name="fPain" value="Fees"><span>Fees</span></label>
+              <label class="choice"><input type="radio" name="fPain" value="Policy risk"><span>Policy risk</span></label>
+              <label class="choice"><input type="radio" name="fPain" value="Traffic"><span>Traffic</span></label>
+            </div>
+          </div>
+
+          <div class="q">
+            <p class="q-n"><span>08</span> Testimonial consent</p>
+            <div class="choices" role="radiogroup" aria-label="Testimonial consent">
+              <label class="choice"><input type="radio" name="fTesti" value="Yes — happy to share a short testimonial"><span>Yes — happy to share one</span></label>
+              <label class="choice"><input type="radio" name="fTesti" value="No" checked><span>No</span></label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn" type="submit" id="btnSend">Send by email <span class="arrow">→</span></button>
+            <button class="btn ghost" type="button" id="btnCopy">Copy brief</button>
+          </div>
+          <p class="form-note">
+            Nothing is charged here and nothing is stored on this page. The email opens in your own
+            mail app, so you can read and edit it before sending. I reply within one business day.
+          </p>
+        </form>
+
+        <div class="preview">
+          <div class="preview-head">
+            <span>Your brief · live preview</span>
+            <span class="mono" id="charCount">0 chars</span>
+          </div>
+          <pre id="briefOut" aria-live="polite"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="sec-num">07 — Questions</p>
+          <h2>What sellers ask before buying</h2>
+        </div>
+        <p class="lede">
+          If yours isn't here, put it in the brief — an unanswered question is a good reason not to
+          pay yet.
+        </p>
+      </div>
+
+      <div class="faq">
+        <details open>
+          <summary>Will a second store get my Etsy shop in trouble? <span class="plus">+</span></summary>
+          <div class="a"><p>No part of this work touches your Etsy shop. We don't edit listings, we don't
+            message your Etsy buyers, and we never ask you to pull buyers away from Etsy. The new store
+            is promoted on Pinterest and other external channels, which is exactly where Etsy expects
+            off-platform marketing to happen. Your Etsy shop keeps selling as it is.</p></div>
+        </details>
+        <details>
+          <summary>Do you need my passwords? <span class="plus">+</span></summary>
+          <div class="a"><p>Never. Gumroad and Payhip both support collaborator or team access, and
+            Pinterest can be set up with you on a shared screen. If a step truly needs your hands, I
+            tell you exactly what to click instead of asking for a login.</p></div>
+        </details>
+        <details>
+          <summary>Can I sell the same files on both stores? <span class="plus">+</span></summary>
+          <div class="a"><p>Yes, for files you own the rights to. We upload only what you send and only
+            what you confirm you can sell elsewhere. Files you license from someone else may not allow
+            that — check their terms first, and tell me if any product is in that category.</p></div>
+        </details>
+        <details>
+          <summary>How is the $29 kit different from the $99 setup? <span class="plus">+</span></summary>
+          <div class="a"><p>The kit is a PDF you follow yourself: the same checklist, templates and
+            guardrails, in about two hours of your own time. The $99 slot is me doing the store and the
+            first ten pins for you, in two days. Plenty of sellers buy the kit, get halfway, and come
+            back for the setup.</p></div>
+        </details>
+        <details>
+          <summary>Can you guarantee I'll get sales or traffic? <span class="plus">+</span></summary>
+          <div class="a"><p>No, and I won't pretend otherwise. What a second store and a Pinterest
+            account change is your exposure: one more place to be found, one more channel you own.
+            Whether a given shop converts depends on the products, the photos and the price — which is
+            why the first ten pins are built around keywords your buyers actually type.</p></div>
+        </details>
+        <details>
+          <summary>What do I need to have ready? <span class="plus">+</span></summary>
+          <div class="a"><p>Your product files (PDF, ZIP, PNG — whatever you deliver today), a link to
+            your shop if you have one, any brand colours or fonts you already use, and 15 minutes on a
+            shared screen if you'd rather set up accounts together. That's it.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="f-top">
+      <div>
+        <p class="f-brand">KkotThreads Studio<span>Second storefronts &amp; Pinterest traffic</span></p>
+      </div>
+      <div class="f-links">
+        <a href="mailto:0227kkot+threads@gmail.com">0227kkot+threads@gmail.com</a>
+        <a href="#packages">Packages</a>
+        <a href="#start">Start a brief</a>
+        <a href="#etsy-safe">Etsy-safe policy</a>
+      </div>
+    </div>
+    <p class="f-note">
+      <b>Not affiliated with Etsy.</b> KkotThreads Studio is an independent studio and is not
+      affiliated with, endorsed by or sponsored by Etsy, Gumroad, Payhip or Pinterest. Etsy-Safe means
+      we never ask you to divert Etsy buyers or edit your Etsy listings, and we never place links or
+      messages inside Etsy; traffic is built on Pinterest and other external channels. We make no
+      revenue or traffic guarantees. Platform fees are set by those platforms and paid by you. Product
+      names and trademarks belong to their owners.
+    </p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+(function () {
+  "use strict";
+
+  var STUDIO_EMAIL = "0227kkot+threads@gmail.com";
+
+  var form = document.getElementById("briefForm");
+  var out = document.getElementById("briefOut");
+  var countEl = document.getElementById("charCount");
+
+  function el(id) { return document.getElementById(id); }
+  function val(id) { var e = el(id); return e && e.value ? e.value.trim() : ""; }
+  function radio(name) {
+    var checked = form.querySelector('input[name="' + name + '"]:checked');
+    return checked ? checked.value : "";
+  }
+  function or(v) { return v || "—"; }
+
+  function briefText() {
+    var emailTool = radio("fEmailTool");
+    if (emailTool === "Yes" && val("fEmailToolName")) emailTool = "Yes — " + val("fEmailToolName");
+    var q1 = [val("fShopName"), val("fCat")].filter(Boolean).join(" — ");
+    var q2 = [
+      val("fCount") ? val("fCount") + " products" : "",
+      val("fFormats") ? "formats: " + val("fFormats") : "",
+      val("fSample") ? "sample: " + val("fSample") : ""
+    ].filter(Boolean).join(" · ");
+    var q4 = [
+      val("fColors"),
+      val("fLogo") ? "logo: " + val("fLogo") : ""
+    ].filter(Boolean).join(" · ");
+
+    return [
+      "KKOTTHREADS STUDIO — SECOND STORE BRIEF",
+      "--------------------------------------",
+      "Package: " + or(val("fPack")),
+      "From: " + or(val("fName")) + " <" + or(val("fEmail")) + ">",
+      "",
+      "Q1. Shop name & category: " + or(q1),
+      "Q2. Products / formats / sample: " + or(q2),
+      "Q3. Preferred platform: " + or(radio("fPlatform")),
+      "Q4. Brand colours & logo: " + or(q4),
+      "Q5. Existing Pinterest account: " + or(radio("fPinterest")),
+      "Q6. Email marketing service: " + or(emailTool),
+      "Q7. Biggest pain point: " + or(radio("fPain")),
+      "Q8. Testimonial consent: " + or(radio("fTesti")),
+      "",
+      "--------------------------------------",
+      "Sent from the Second Store Kit page."
+    ].join("\n");
+  }
+
+  function render() {
+    var text = briefText();
+    out.textContent = text;
+    countEl.textContent = text.length + " chars";
+  }
+
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+  render();
+
+  /* ---- copy ---- */
+  var btnCopy = document.getElementById("btnCopy");
+  var copyTimer = null;
+
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function flash(label) {
+    btnCopy.textContent = label;
+    btnCopy.classList.add("copied");
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      btnCopy.textContent = "Copy brief";
+      btnCopy.classList.remove("copied");
+    }, 2200);
+  }
+
+  btnCopy.addEventListener("click", function () {
+    var text = briefText();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { flash("Copied ✓"); },
+        function () { flash(legacyCopy(text) ? "Copied ✓" : "Press ⌘/Ctrl+C"); });
+    } else {
+      flash(legacyCopy(text) ? "Copied ✓" : "Press ⌘/Ctrl+C");
+    }
+  });
+
+  /* ---- send ---- */
+  function mailtoHref() {
+    var name = val("fName");
+    var pack = val("fPack") || "Second store";
+    var subject = "Second store brief — " + (name ? name : "new enquiry") + " — " + pack;
+    return "mailto:" + STUDIO_EMAIL +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(briefText());
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.location.href = mailtoHref();
+  });
+
+  // exposed for the page's own test suite
+  window.KKOT = { briefText: briefText, mailtoHref: mailtoHref, email: STUDIO_EMAIL };
+
+  /* ---- back to top ---- */
+  var toTop = document.getElementById("toTop");
+  window.addEventListener("scroll", function () {
+    toTop.classList.toggle("on", window.scrollY > 900);
+  }, { passive: true });
+  toTop.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>
