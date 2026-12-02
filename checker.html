@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etsy Backup &amp; Risk Readiness Checker · free, in your browser · KkotThreads Studio</title>
+<meta name="description" content="A free 30-second check for an Etsy shop: image size and metadata, trademark patterns in titles and tags, duplicate tags, and a single-platform exposure score. Runs in your browser. Nothing is uploaded. Not affiliated with Etsy.">
+<meta name="theme-color" content="#F7F3EC">
+<meta property="og:title" content="Free Etsy Backup &amp; Risk Readiness Checker">
+<meta property="og:description" content="Check your listing images, your titles and tags, and how much of your shop sits on one platform. Runs in your browser, nothing is uploaded. Not affiliated with Etsy.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314110F'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23F7F3EC' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Instrument Serif";src:url("assets/instrument-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url("assets/instrument-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("assets/inter-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"JBMono";src:url("assets/mono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JBMono";src:url("assets/mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
+
+:root{
+  --paper:#F7F3EC; --paper-2:#F1EBE0; --card:#FCFAF6;
+  --ink:#141210; --ink-soft:#2A2622; --muted:#6C6358; --faint:#8C8377;
+  --line:#DCD2C3; --line-soft:#E7DFD2;
+  --clay:#8F3B22; --clay-ink:#7A3018; --clay-soft:#F0E2D8;
+  --forest:#1E2B25; --cream:#F4EFE5;
+  --good:#3F6B4F; --warn:#8A6414;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"JBMono",ui-monospace,"SF Mono",Menlo,monospace;
+  --gut:clamp(18px,5vw,48px);
+  --maxw:1160px;
+  --r:3px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--clay-ink);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.012em}
+h3{font-size:22px;line-height:1.2}
+p{margin:0 0 1em}
+.lede{font-size:clamp(16.5px,1.5vw,19px);line-height:1.62;color:var(--ink-soft)}
+.small{font-size:14px;line-height:1.55}
+.tiny{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.eyebrow{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:700px){.eyebrow::after{display:none}}
+.sec-num{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--clay);text-transform:uppercase;margin:0 0 10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* header */
+.site-head{position:sticky;top:0;z-index:60;background:rgba(247,243,236,.9);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+.head-in{display:flex;align-items:center;gap:clamp(14px,3vw,38px);height:66px}
+.brand{display:flex;align-items:baseline;gap:10px;color:var(--ink);text-decoration:none}
+.brand b{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:.005em}
+.brand span{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nav{display:flex;gap:24px;margin-left:auto}
+.nav a{font-size:13.5px;color:var(--ink-soft)}
+.nav a:hover{color:var(--clay-ink);text-decoration:none}
+.head-cta{font-size:13px;font-weight:500;background:var(--ink);color:var(--cream);padding:10px 16px;border-radius:var(--r);white-space:nowrap;transition:background .18s}
+.head-cta:hover{background:var(--clay-ink);text-decoration:none}
+@media (max-width:860px){.nav{display:none}}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,76px) 0 clamp(26px,4vw,40px)}
+.hero h1{font-size:clamp(34px,4.9vw,58px);line-height:1.05;letter-spacing:-.012em;margin:16px 0 0;max-width:20em}
+.hero h1 em{font-style:normal;color:var(--clay-ink)}
+.hero .lede{margin-top:20px;max-width:44em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--sans);font-size:14.5px;font-weight:500;
+  padding:13px 21px;border-radius:var(--r);border:1px solid var(--ink);background:var(--ink);color:var(--cream);cursor:pointer;
+  transition:transform .12s,background .18s,color .18s,border-color .18s;text-decoration:none;line-height:1.2}
+.btn:hover{background:var(--clay-ink);border-color:var(--clay-ink);text-decoration:none;transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--card);color:var(--clay-ink);border-color:var(--clay)}
+.btn.small{padding:9px 14px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft)}
+.trust span{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.trust span::before{content:"";width:5px;height:5px;background:var(--clay);border-radius:50%;flex:none}
+
+/* tool sections */
+.tool{padding:clamp(46px,6vw,78px) 0;border-top:1px solid var(--line)}
+.tool.alt{background:var(--paper-2)}
+.tool-head{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(18px,3.4vw,52px);align-items:end;margin-bottom:clamp(22px,3vw,32px)}
+.tool-head .lede{margin:0}
+@media (max-width:880px){.tool-head{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.4vw,28px)}
+
+/* drop zones */
+.drop{border:1.5px dashed #CBBDA9;border-radius:var(--r);background:var(--paper);padding:clamp(24px,3.4vw,40px) 20px;text-align:center;cursor:pointer;
+  transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--clay);background:#FBF4EC}
+.drop .d-label{font-family:var(--serif);font-size:22px;line-height:1.2;margin:0 0 6px}
+.drop .d-sub{font-size:13px;color:var(--muted);margin:0}
+.drop .d-types{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);margin:12px 0 0}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.panel-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.panel-row .tiny{margin:0}
+.spacer{flex:1}
+
+/* image result */
+.img-result{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,2.4vw,28px);margin-top:18px;align-items:start}
+@media (max-width:760px){.img-result{grid-template-columns:1fr}}
+.img-thumb{border:1px solid var(--line);background:#fff;padding:8px;border-radius:2px}
+.img-thumb img{width:100%;height:auto;max-height:340px;object-fit:contain}
+.facts{list-style:none;margin:0;padding:0;font-size:14px}
+.facts li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line-soft)}
+.facts li:first-child{border-top:0;padding-top:0}
+.facts .k{color:var(--muted);flex:none}
+.facts .v{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--ink)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:2px;border:1px solid}
+.tag.ok{color:var(--good);border-color:#BFD3C4;background:#F1F6F2}
+.tag.warn{color:var(--warn);border-color:#E3D3AE;background:#FAF5E8}
+.tag.bad{color:var(--clay-ink);border-color:#E2C6BA;background:#FBEFE9}
+.notes{margin:16px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.55}
+.notes li{position:relative;padding:7px 0 7px 20px;border-top:1px solid var(--line-soft)}
+.notes li:first-child{border-top:0}
+.notes li::before{content:"";position:absolute;left:2px;top:15px;width:6px;height:6px;border-radius:50%;background:var(--clay)}
+.notes li.good::before{background:var(--good)}
+.notes li.warn::before{background:#C6921E}
+.notes li b{font-weight:600}
+
+/* textarea */
+textarea{width:100%;min-height:170px;resize:vertical;font-family:var(--mono);font-size:12.5px;line-height:1.55;
+  background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:13px 14px;color:var(--ink)}
+textarea:focus{outline:2px solid var(--clay);outline-offset:1px;border-color:var(--clay)}
+.file-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+
+/* score */
+.score-wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;margin-top:20px}
+@media (max-width:760px){.score-wrap{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.gauge{position:relative;width:100%;max-width:300px}
+.gauge svg{width:100%;height:auto;display:block}
+.g-track{fill:none;stroke:var(--line);stroke-width:14;stroke-linecap:round}
+.g-fill{fill:none;stroke:var(--clay);stroke-width:14;stroke-linecap:round;stroke-dasharray:270.2;stroke-dashoffset:270.2;transition:stroke-dashoffset .7s ease,stroke .3s}
+.g-num{position:absolute;left:0;right:0;bottom:6px;text-align:center;line-height:1}
+.g-num b{font-family:var(--serif);font-size:clamp(40px,6vw,56px);font-weight:400;letter-spacing:-.02em}
+.g-num span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);margin-left:4px}
+.score-copy h3{margin:0 0 8px;font-size:26px}
+.score-copy p{font-size:14.5px;line-height:1.6;color:var(--ink-soft);margin:0 0 12px}
+.parts{list-style:none;margin:14px 0 0;padding:0;font-size:13px;width:100%}
+.parts li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line-soft)}
+.parts li:first-child{border-top:0}
+.parts .pv{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* issues */
+.issue-block{margin-top:22px}
+.issue-block h3{font-size:20px;margin:0 0 4px}
+.issue-block .tiny{margin:0 0 10px}
+.issue{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:13.5px;line-height:1.5}
+.issue .i-mark{font-family:var(--mono);font-size:11px;color:var(--clay);padding-top:2px}
+.issue .i-where{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-top:3px}
+.empty{font-size:13.5px;color:var(--muted);border:1px dashed var(--line);padding:16px;border-radius:2px;margin:0}
+.stat-row{display:flex;flex-wrap:wrap;gap:10px 26px;margin:16px 0 4px}
+.stat{font-family:var(--mono);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.stat b{display:block;font-family:var(--serif);font-size:26px;letter-spacing:0;color:var(--ink);font-weight:400;margin-top:2px}
+
+/* migration preview */
+.prev-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,20px);margin-top:18px}
+@media (max-width:860px){.prev-grid{grid-template-columns:1fr}}
+.prev-card{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:clamp(16px,2vw,22px)}
+.prev-card h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);font-weight:500;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.prev-card .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 4px}
+.prev-card .val{font-size:14.5px;line-height:1.5;margin:0 0 14px}
+.prev-card .val.serif{font-family:var(--serif);font-size:22px;line-height:1.2}
+.prev-card ul{margin:0 0 14px;padding-left:16px;font-size:13.5px;line-height:1.55}
+.prev-card ul li{margin-bottom:6px}
+.prev-card .mono-line{font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-soft);margin:0}
+.locked-wrap{border:1px solid var(--line);border-radius:2px;margin-top:16px;overflow:hidden;background:var(--paper)}
+.locked-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--line-soft)}
+.locked-bar p{margin:0;font-size:13px;color:var(--ink-soft)}
+.locked-bar .spacer{flex:1}
+.locked-list{list-style:none;margin:0;padding:0}
+.locked-list li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line-soft);font-size:13.5px}
+.locked-list li:first-child{border-top:0}
+.locked-list .n{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.locked-list .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6C6358;filter:blur(3.2px);user-select:none}
+.locked-list .lk{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.copy-msg{font-size:12.5px;color:var(--good)}
+
+/* deductions */
+.ded-wrap{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.ded-wrap h3{font-size:22px;margin:0 0 4px}
+.ded{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line-soft);align-items:start}
+.ded:first-of-type{border-top:0}
+.dp{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--clay);text-align:right;padding-top:2px}
+.ded h4{font-family:var(--sans);font-size:14.5px;font-weight:600;margin:0 0 3px}
+.ded p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+.ded .fix{margin-top:5px;color:var(--ink)}
+.ded .fix b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--clay);font-weight:500;margin-right:6px}
+.ded.pending .dp{color:var(--faint)}
+.ded.pending h4{color:var(--muted);font-weight:500}
+
+/* before / after */
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1.12fr);gap:clamp(10px,1.6vw,18px);align-items:start;margin-top:14px}
+@media (max-width:860px){.ba{grid-template-columns:1fr}.ba-arrow{transform:rotate(90deg);justify-self:center}}
+.ba-col{background:var(--paper);border:1px solid var(--line);border-radius:2px;padding:clamp(14px,2vw,20px)}
+.ba-col.after{background:var(--card);border-color:#CBBDA9}
+.ba-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted);margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.ba-col.after .ba-h{color:var(--clay)}
+.ba-arrow{font-family:var(--mono);color:var(--clay);font-size:16px;text-align:center;padding-top:42px}
+.lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:0 0 3px}
+.val{font-size:13.5px;line-height:1.5;margin:0 0 12px;color:var(--ink-soft);word-break:break-word}
+.val.serif{font-family:var(--serif);font-size:20px;line-height:1.22;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}
+.chip{font-family:var(--mono);font-size:10.5px;padding:3px 7px;border:1px solid var(--line);border-radius:2px;color:var(--ink-soft);background:var(--card)}
+.chip.dup{color:var(--clay-ink);border-color:#E2C6BA;background:#FBEFE9}
+.ba-col ul{margin:0 0 12px;padding-left:16px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.ba-col ul li{margin-bottom:5px}
+.pin-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.pin-block .ba-h{color:var(--clay);margin-bottom:10px}
+.time-note{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:16px;padding:14px 16px;background:var(--paper-2);border:1px solid var(--line);border-radius:2px}
+.time-note b{font-family:var(--serif);font-size:22px;font-weight:400}
+.time-note span{font-size:13px;line-height:1.5;color:var(--ink-soft)}
+
+/* CTA band */
+.cta-band{background:var(--forest);color:var(--cream);padding:clamp(42px,6vw,72px) 0}
+.cta-band .eyebrow{color:#B9C7BC}
+.cta-band .eyebrow::after{background:#4A5C50}
+.cta-band h2{color:var(--cream);font-size:clamp(26px,3.4vw,38px);line-height:1.14;max-width:26em;margin-top:14px}
+.cta-band h2 em{font-style:normal;color:#E9C9AE}
+.cta-band .lede{color:#C9D3CB;margin:14px 0 0;max-width:44em}
+.pack-row{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(14px,2vw,22px);margin-top:clamp(24px,3.4vw,36px);align-items:stretch}
+@media (max-width:800px){.pack-row{grid-template-columns:1fr}}
+.pack{position:relative;display:flex;flex-direction:column;border-radius:var(--r);padding:clamp(20px,2.4vw,26px);
+  background:rgba(244,239,229,.05);border:1px solid #3B4B40;color:var(--cream);text-decoration:none}
+.pack:hover{text-decoration:none}
+.pack p{margin:0}
+.pack .p-tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9FBFA6;margin:0 0 10px}
+.pack .p-name{font-family:var(--serif);font-size:clamp(22px,2.2vw,27px);line-height:1.15;margin:0;color:var(--cream)}
+.pack .p-body{font-size:13.5px;line-height:1.55;color:#C9D3CB;margin:12px 0 0}
+.pack .p-cta{margin-top:auto;padding-top:18px}
+.pack .btn{width:100%}
+.pack .btn.solid{background:transparent;color:var(--cream);border-color:#6C8073}
+.pack .btn.solid:hover{background:rgba(244,239,229,.1);border-color:var(--cream);color:var(--cream)}
+.pack.recommended{background:var(--cream);color:var(--ink);border:2px solid #D8B98F;box-shadow:0 22px 50px -26px rgba(0,0,0,.7);padding-top:calc(clamp(20px,2.4vw,26px) + 16px)}
+.pack.recommended .p-tag{color:var(--clay)}
+.pack.recommended .p-name{color:var(--ink)}
+.pack.recommended .p-body{color:var(--ink-soft)}
+.pack.recommended .btn{background:var(--forest);border-color:var(--forest);color:var(--cream)}
+.pack.recommended .btn:hover{background:var(--clay-ink);border-color:var(--clay-ink)}
+.rec-badge{position:absolute;top:-12px;left:clamp(20px,2.4vw,26px);font-family:var(--mono);font-size:9.5px;font-weight:500;
+  letter-spacing:.16em;text-transform:uppercase;background:var(--forest);color:#F3E7CF;border:1px solid #D8B98F;padding:4px 10px;border-radius:2px}
+.p-limit{font-size:11.5px;line-height:1.5;color:var(--clay-ink);background:#F3E7D6;border-left:2px solid #C8925F;padding:7px 10px;margin:12px 0 0 !important}
+.micro{font-size:10.5px;line-height:1.55;color:var(--muted);margin:8px 0 0 !important;letter-spacing:.01em}
+.micro b{font-weight:600;color:var(--ink-soft)}
+.cta-note{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#9FAEA3;margin:18px 0 0}
+.local-badge{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:12px 0 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
+.local-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good);flex:none}
+.local-badge span{white-space:nowrap}
+.top-fix{margin:18px 0 0;padding:13px 16px;border:1px solid #D7C4AA;border-left:3px solid var(--clay);background:#FBF4EA;border-radius:2px;font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+.top-fix b{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--clay);display:block;margin-bottom:3px}
+.tf-pts{font-family:var(--mono);font-size:11px;color:var(--clay-ink);white-space:nowrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer}
+.chk input{width:15px;height:15px;accent-color:var(--forest);margin:0}
+.lock-more{padding:12px 16px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);background:var(--card)}
+.lock-more a{color:var(--clay-ink);text-decoration:underline}
+.locked-list .lk-ico{font-size:12px;line-height:1;filter:none}
+.locked-list .t{filter:blur(2.6px)}
+.locked-list .ready{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--good);border:1px solid #BFD3C4;background:#F1F6F2;padding:2px 6px;border-radius:2px;white-space:nowrap}
+
+/* footer */
+.foot{background:#171412;color:#CFC7BB;padding:clamp(34px,5vw,52px) 0 34px}
+.foot .f-top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.foot .f-brand{font-family:var(--serif);font-size:26px;color:var(--cream);letter-spacing:.005em;margin:0}
+.foot .f-brand span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8A8074;margin-top:8px}
+.foot .f-links{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.foot a{color:#E3D6C4}
+.foot .f-note{margin-top:28px;padding-top:18px;border-top:1px solid #2E2823;font-size:11.5px;line-height:1.7;color:#8A8074;max-width:74ch}
+.foot .f-note b{color:#B7AC9D;font-weight:500}
+@media print{.site-head,.hero-actions,.cta-band{display:none}}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html"><b>KkotThreads</b><span>Studio</span></a>
+    <nav class="nav" aria-label="Checker steps">
+      <a href="#image">01 Image check</a>
+      <a href="#policy">02 Listings check</a>
+      <a href="#preview">03 Sample move</a>
+      <a href="index.html#packages">Packages</a>
+    </nav>
+    <a class="head-cta" href="#image">Run the free check</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Free tool · runs in your browser · nothing is uploaded</p>
+      <h1>Etsy Backup &amp; Risk Readiness Checker</h1>
+      <p class="lede">
+        Three checks in about thirty seconds. What your listing images expose, whether your titles
+        and tags lean on someone else's brand, and how much of your shop sits on one platform.
+        Nothing leaves your computer, and no account is needed.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="#image">Start with an image <span class="arrow">&#8595;</span></a>
+        <a class="btn ghost" href="#policy">Start with your listings</a>
+      </div>
+      <div class="trust">
+        <span>No upload, no account</span>
+        <span>Works offline once loaded</span>
+        <span>Not affiliated with Etsy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 IMAGE -->
+  <section class="tool" id="image">
+    <div class="wrap">
+      <div class="tool-head">
+        <div>
+          <p class="sec-num">01 / Image risk</p>
+          <h2>What your listing image carries with it</h2>
+        </div>
+        <p class="lede">
+          Drop one image from a listing. You get its real resolution, its file size, whether it
+          matches the Etsy grid or the Pinterest feed, whether camera data is still inside the
+          file, and how easy the file would be to copy and reuse.
+        </p>
+      </div>
+
+      <div class="panel">
+        <label class="drop" id="imgDrop" for="imgFile" tabindex="0">
+          <input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp">
+          <p class="d-label">Drop a listing image here</p>
+          <p class="d-sub">or click to choose a file from your computer</p>
+          <p class="d-types">JPG · PNG · WEBP · max 40 MB</p>
+        </label>
+        <p class="local-badge"><span>Runs 100% locally in your browser</span><span>No file upload</span><span>No Etsy login needed</span></p>
+        <div id="imgOut" aria-live="polite"></div>
+        <p class="tiny" style="margin-top:14px">
+          The file is read by your own browser. No copy is sent anywhere, and the page keeps nothing
+          after you close it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 POLICY -->
+  <section class="tool alt" id="policy">
+    <div class="wrap">
+      <div class="tool-head">
+        <div>
+          <p class="sec-num">02 / Listings, titles and tags</p>
+          <h2>Where a shop is exposed</h2>
+        </div>
+        <p class="lede">
+          Drop an Etsy listings CSV, or paste titles, tags and descriptions. The checker looks for
+          trademark patterns, duplicate or overlong tags, and turns the result into a
+          single-platform exposure score.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="file-row">
+          <label class="btn small ghost" for="csvFile" style="margin:0">Choose a CSV</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" class="sr-only">
+          <button class="btn small ghost" type="button" id="btnSample">Load sample shop</button>
+          <button class="btn small ghost" type="button" id="btnClear">Clear</button>
+          <span class="spacer"></span>
+          <span class="tiny" id="csvName"></span>
+        </div>
+        <p class="local-badge"><span>Runs 100% locally in your browser</span><span>No file upload</span><span>No Etsy login needed</span></p>
+        <label class="sr-only" for="csvText">Listings CSV, or one product per block: title on the first line, then tags and description</label>
+        <textarea id="csvText" spellcheck="false" placeholder="Paste here. Either an Etsy listings CSV with a header row (Title, Description, Tags, Price), or blocks of text separated by a blank line:
+
+Minimalist Line Art Print Set
+Tags: line art, abstract, neutral wall decor, printable
+Three abstract faces, five sizes each. Instant download."></textarea>
+        <div class="panel-row">
+          <button class="btn" type="button" id="btnScan">Check my listings</button>
+          <label class="chk"><input type="checkbox" id="secondStore"> These listings also live on a second store</label>
+          <span class="spacer"></span>
+          <span class="tiny" id="scanMeta"></span>
+        </div>
+        <div id="policyOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PREVIEW -->
+  <section class="tool" id="preview">
+    <div class="wrap">
+      <div class="tool-head">
+        <div>
+          <p class="sec-num">03 / One free move</p>
+          <h2>Your first listing, ready for a second store</h2>
+        </div>
+        <p class="lede">
+          The checker takes the first listing from step 02 and lays it out for Gumroad or Payhip,
+          plus a vertical Pinterest pin. One listing is free. The rest stay locked, because that is
+          the part that takes a system.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div id="previewOut" aria-live="polite">
+          <p class="empty">Run step 02 first, or <button class="btn small ghost" type="button" id="btnSample2" style="margin-left:6px">load the sample shop</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band" id="upgrade">
+    <div class="wrap">
+      <p class="eyebrow">Next step</p>
+      <h2>Turn your scan results into a working backup store.</h2>
+      <p class="lede">
+        Keep your Etsy shop untouched. Choose how you want to set up your Gumroad or Payhip backup
+        store and Pinterest traffic flow.
+      </p>
+      <div class="pack-row">
+        <div class="pack">
+          <p class="p-tag">Self-paced / budget friendly</p>
+          <h3 class="p-name">Self-Setup Kit ($29)</h3>
+          <p class="p-body">Get the 16-page practical template &amp; checklist pack to build it yourself at your own pace.</p>
+          <div class="p-cta">
+            <a class="btn solid" href="https://kkotthreads.gumroad.com/l/second-store-kit" target="_blank" rel="noopener">Get the $29 Kit (16-Page Checklist)</a>
+          </div>
+        </div>
+        <div class="pack recommended">
+          <span class="rec-badge">Recommended</span>
+          <p class="p-tag">Done-for-you / save 8 to 15 hours</p>
+          <h3 class="p-name">48-Hour Beta Setup ($99)</h3>
+          <p class="p-limit">Limited to 3 beta spots so each setup gets full attention within 48h (3 of 3 spots available)</p>
+          <p class="p-body">We set up your backup store (10 to 25 listings) + Pinterest business &amp; SEO pins within 48 hours.</p>
+          <div class="p-cta">
+            <a class="btn" href="https://kkotthreads.gumroad.com/l/second-store-beta" target="_blank" rel="noopener">Claim $99 Beta Setup (48h)</a>
+            <p class="micro">No Etsy password ever asked · Your account, your files · Handed over in 48h<br>
+              <b>Next step:</b> 5-min onboarding brief after checkout · No Etsy password needed · Delivered in 48 hours</p>
+          </div>
+        </div>
+      </div>
+      <p class="cta-note">Both links open Gumroad in a new tab. Not affiliated with Etsy, Gumroad, Payhip or Pinterest.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="f-top">
+      <p class="f-brand">KkotThreads Studio<span>Second storefronts &amp; Pinterest traffic</span></p>
+      <div class="f-links">
+        <a href="index.html">The kit</a>
+        <a href="mailto:0227kkot+threads@gmail.com">0227kkot+threads@gmail.com</a>
+        <a href="index.html#packages">Packages</a>
+      </div>
+    </div>
+    <p class="f-note">
+      <b>Not affiliated with Etsy.</b> This checker is an independent tool and is not affiliated
+      with, endorsed by or sponsored by Etsy, Gumroad, Payhip or Pinterest. Trademark names are
+      matched as plain text patterns against what you paste; the result is a prompt to look closer,
+      not legal advice. The checker reads files in your browser and sends nothing to a server.
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var MAX_BYTES = 40 * 1024 * 1024;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function nf(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function mb(bytes) { return (bytes / (1024 * 1024)).toFixed(2) + " MB"; }
+  function clamp(s, n) {
+    s = String(s || "").trim();
+    if (s.length <= n) return s;
+    var cut = s.slice(0, n);
+    var sp = cut.lastIndexOf(" ");
+    return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:·|-]+$/, "") + "…";
+  }
+
+  /* ---------------------------------------------------------------- 01 image */
+
+  var drop = $("#imgDrop"), fileInput = $("#imgFile"), imgOut = $("#imgOut");
+  var imgState = null;
+
+  ["dragenter", "dragover"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) scanImage(f);
+  });
+  drop.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files && fileInput.files[0]) scanImage(fileInput.files[0]);
+  });
+
+  function readHead(file, bytes) {
+    return file.slice(0, bytes).arrayBuffer();
+  }
+
+  function hasExif(buf) {
+    var b = new Uint8Array(buf);
+    for (var i = 0; i < b.length - 6; i++) {
+      if (b[i] === 0x45 && b[i + 1] === 0x78 && b[i + 2] === 0x69 && b[i + 3] === 0x66 && b[i + 4] === 0 && b[i + 5] === 0) return true;
+    }
+    return false;
+  }
+  function hasGps(buf) {
+    var b = new Uint8Array(buf);
+    for (var i = 0; i < b.length - 3; i++) {
+      if (b[i] === 0x47 && b[i + 1] === 0x50 && b[i + 2] === 0x53) return true;
+    }
+    return false;
+  }
+
+  function scanImage(file) {
+    var okType = /^image\/(jpeg|png|webp)$/.test(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name);
+    if (!okType) {
+      imgOut.innerHTML = '<p class="empty" style="margin-top:16px">That is not a JPG, PNG or WEBP file. Try one of those three.</p>';
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      imgOut.innerHTML = '<p class="empty" style="margin-top:16px">That file is over 40 MB. Export a smaller copy and drop that one.</p>';
+      return;
+    }
+
+    imgOut.innerHTML = '<p class="tiny" style="margin-top:16px">Reading the file in your browser…</p>';
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) {
+        imgOut.innerHTML = '<p class="empty" style="margin-top:16px">The browser could not read the size of that file. Try re-exporting it as JPG or PNG.</p>';
+        URL.revokeObjectURL(url);
+        return;
+      }
+      var ratio = w / h;
+      var longest = Math.max(w, h);
+      var shortest = Math.min(w, h);
+      var isEtsy = Math.abs(ratio - 4 / 3) < 0.035;
+      var isPin = Math.abs(ratio - 2 / 3) < 0.035;
+      var shape = w === h ? "square" : (w > h ? "landscape" : "vertical");
+
+      readHead(file, 256 * 1024).then(function (buf) {
+        var exif = hasExif(buf);
+        var gps = exif && hasGps(buf);
+
+        var scrape, scrapeClass, scrapeWhy;
+        if (longest >= 2500) {
+          scrape = "High"; scrapeClass = "bad";
+          scrapeWhy = "At " + nf(longest) + " px on the long side this is a full print-size file. An image scraper keeps this size, and a buyer can print from it.";
+        } else if (longest >= 1800) {
+          scrape = "Medium to high"; scrapeClass = "warn";
+          scrapeWhy = "At " + nf(longest) + " px this is big enough for a scraped copy to be useful on a printed card or a small poster.";
+        } else if (longest >= 1200) {
+          scrape = "Medium"; scrapeClass = "warn";
+          scrapeWhy = "At " + nf(longest) + " px a copy is fine on screen and weak in print.";
+        } else {
+          scrape = "Lower"; scrapeClass = "ok";
+          scrapeWhy = "At " + nf(longest) + " px a copy is small on screen and soft in print.";
+        }
+
+        var resClass = shortest >= 1500 ? "ok" : (shortest >= 1000 ? "warn" : "bad");
+        var resLabel = shortest >= 1500 ? "Print-ready" : (shortest >= 1000 ? "Screen-ready" : "Small");
+
+        var shapeLabel = isEtsy ? "4:3, Etsy listing grid" : (isPin ? "2:3, Pinterest feed" : shape.charAt(0).toUpperCase() + shape.slice(1) + ", neither grid");
+
+        var metaClass = exif ? "warn" : "ok";
+        var metaLabel = exif ? "Camera data inside" : "No EXIF block found";
+
+        imgState = {
+          w: w, h: h, ratio: ratio, longest: longest, shortest: shortest,
+          isEtsy: isEtsy, isPin: isPin, exif: exif, gps: gps, size: file.size,
+          shapeLabel: shapeLabel
+        };
+
+        var notes = [];
+        if (!isEtsy) {
+          notes.push({
+            cls: "warn",
+            html: "<b>Not a 4:3 file.</b> Etsy's listing grid is built for 4:3 landscape, so this one is cropped or edged with background when it sits in search. That is a presentation issue, not a takedown issue."
+          });
+        } else {
+          notes.push({ cls: "good", html: "<b>Matches the Etsy grid.</b> 4:3 landscape fills the listing thumbnail without the white bars buyers scroll past." });
+        }
+        if (isPin) {
+          notes.push({ cls: "good", html: "<b>This file is already a Pinterest shape.</b> 2:3 vertical is what the feed gives the most room to." });
+        } else if (!isPin && !isEtsy) {
+          notes.push({ cls: "warn", html: "<b>Neither shape.</b> A 2:3 crop of the same artwork makes a pin without a second photo session." });
+        }
+        if (exif) {
+          notes.push({
+            cls: "warn",
+            html: "<b>Metadata is still in the file.</b> Camera model, software and often a date travel with the image. Re-export with metadata stripped" + (gps ? ", and this one carries a GPS field too" : "") + "."
+          });
+        } else {
+          notes.push({ cls: "good", html: "<b>No EXIF block in the first 256 KB.</b> The usual camera and date fields are gone." });
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          notes.push({ cls: "warn", html: "<b>" + mb(file.size) + " is heavy for a listing image.</b> Etsy accepts it, but the page loads slower on a phone. A 2000 px JPG at quality 80 is usually under 1 MB." });
+        }
+        notes.push({
+          cls: "warn",
+          html: "<b>On the scrape risk.</b> A file cannot tell you whether it has a watermark. If this one has none, treat the size above as the risk: keep the full-resolution file for the buyer, and upload a slightly smaller, marked version for the listing."
+        });
+
+        imgOut.innerHTML =
+          '<div class="img-result">' +
+            '<div class="img-thumb"><img src="' + url + '" alt="Preview of the dropped image"></div>' +
+            '<div>' +
+              '<ul class="facts">' +
+                '<li><span class="k">File</span><span class="v">' + esc(clamp(file.name, 40)) + '</span></li>' +
+                '<li><span class="k">Resolution</span><span class="v">' + nf(w) + " × " + nf(h) + " px</span></li>" +
+                '<li><span class="k">Size on disk</span><span class="v">' + mb(file.size) + '</span></li>' +
+                '<li><span class="k">Shape</span><span class="v">' + shapeLabel + '</span></li>' +
+                '<li><span class="k">Usable print size</span><span class="v">' + Math.floor(w / 300) + " × " + Math.floor(h / 300) + ' in at 300 DPI <span class="tag ' + resClass + '">' + resLabel + '</span></span></li>' +
+                '<li><span class="k">Metadata</span><span class="v">' + metaLabel + ' <span class="tag ' + metaClass + '">' + (exif ? "strip it" : "clean") + '</span></span></li>' +
+                '<li><span class="k">Scrape exposure</span><span class="v">' + scrape + ' <span class="tag ' + scrapeClass + '">' + (scrapeClass === "ok" ? "lower" : scrapeClass === "warn" ? "watch" : "high") + '</span></span></li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+          '<ul class="notes">' + notes.map(function (n) { return '<li class="' + n.cls + '">' + n.html + '</li>'; }).join("") + '</ul>' +
+          '<p class="tiny" style="margin-top:14px">' + scrapeWhy + '</p>' +
+          '<p class="tiny" style="margin-top:8px">This image sets the two image rows in the step 02 score. ' +
+            (isPin ? "The 2:3 shape is already done." : "A 2:3 crop would recover the pin row.") +
+          '</p>';
+
+        URL.revokeObjectURL(url);
+        if (products.length) scanListings(csvText.value);
+      }).catch(function () {
+        imgOut.innerHTML = '<p class="empty" style="margin-top:16px">The file could not be read for metadata. Resolution is still shown above; re-export it as a plain JPG if you want a clean check.</p>';
+        URL.revokeObjectURL(url);
+      });
+    };
+
+    img.onerror = function () {
+      imgOut.innerHTML = '<p class="empty" style="margin-top:16px">That file did not open as an image. Try exporting it again as JPG, PNG or WEBP.</p>';
+      URL.revokeObjectURL(url);
+    };
+
+    img.src = url;
+  }
+
+  /* --------------------------------------------------------- 02 listings scan */
+
+  var BRANDS = [
+    ["Disney", /\bdisney\b/i], ["Mickey Mouse", /\bmickey\s+mouse\b/i], ["Marvel", /\bmarvel\b/i],
+    ["Spider-Man", /\bspider[-\s]?man\b/i], ["Star Wars", /\bstar\s+wars\b/i], ["Harry Potter", /\bharry\s+potter\b/i],
+    ["Hogwarts", /\bhogwarts\b/i], ["Pixar", /\bpixar\b/i], ["Nike", /\bnike\b/i], ["Adidas", /\badidas\b/i],
+    ["Gucci", /\bgucci\b/i], ["Louis Vuitton", /\blouis\s+vuitton\b/i], ["Chanel", /\bchanel\b/i],
+    ["Sanrio", /\bsanrio\b/i], ["Hello Kitty", /\bhello\s+kitty\b/i], ["Taylor Swift", /\btaylor\s+swift\b/i],
+    ["BTS", /\bbts\b/i], ["Blackpink", /\bblackpink\b/i], ["Starbucks", /\bstarbucks\b/i], ["Barbie", /\bbarbie\b/i],
+    ["Bluey", /\bbluey\b/i], ["Peppa Pig", /\bpeppa\s+pig\b/i], ["Cocomelon", /\bcocomelon\b/i],
+    ["Pokemon", /\bpok[eé]mon\b/i], ["Pikachu", /\bpikachu\b/i], ["Nintendo", /\bnintendo\b/i],
+    ["Super Mario", /\bsuper\s+mario\b/i], ["Batman", /\bbatman\b/i], ["Squid Game", /\bsquid\s+game\b/i],
+    ["Wednesday Addams", /\bwednesday\s+addams\b/i], ["NFL", /\bnfl\b/i], ["NBA", /\bnba\b/i]
+  ];
+
+  var csvText = $("#csvText"), policyOut = $("#policyOut"), csvFile = $("#csvFile"),
+      csvName = $("#csvName"), scanMeta = $("#scanMeta");
+  var products = [];
+  var lastAnalysis = null;
+
+  function splitTags(s) {
+    return String(s || "").split(/[,;|]/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+
+  function parseCSV(text) {
+    var rows = [], row = [], field = "", inQ = false, i = 0, c;
+    while (i < text.length) {
+      c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"') { inQ = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r") { i++; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+      field += c; i++;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (v) { return String(v).trim(); }); });
+  }
+
+  function detectColumns(header) {
+    var map = { title: -1, description: -1, tags: -1, price: -1 };
+    header.forEach(function (h, i) {
+      var k = String(h).toLowerCase().replace(/[\s_"]/g, "");
+      if (map.title < 0 && (k === "title" || k === "listingtitle" || k === "name" || k === "productname")) map.title = i;
+      if (map.description < 0 && (k === "description" || k === "listingdescription" || k === "details")) map.description = i;
+      if (map.tags < 0 && (k === "tags" || k === "keywords" || k === "listingtags")) map.tags = i;
+      if (map.price < 0 && (k === "price" || k === "listingprice")) map.price = i;
+    });
+    return map;
+  }
+
+  function fromCSV(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) return [];
+    var map = detectColumns(rows[0]);
+    if (map.title < 0) return [];
+    return rows.slice(1).map(function (r) {
+      return {
+        title: String(r[map.title] || "").trim(),
+        description: map.description >= 0 ? String(r[map.description] || "").trim() : "",
+        tags: map.tags >= 0 ? splitTags(r[map.tags]) : [],
+        price: map.price >= 0 ? String(r[map.price] || "").trim() : ""
+      };
+    }).filter(function (p) { return p.title; });
+  }
+
+  function fromBlocks(text) {
+    return text.split(/\n\s*\n/).map(function (block) {
+      var lines = block.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) return null;
+      var title = lines.shift();
+      var tags = [], desc = [];
+      lines.forEach(function (l) {
+        var m = l.match(/^(?:tags?|keywords?)\s*[:\-]\s*(.+)$/i);
+        if (m) tags = splitTags(m[1]);
+        else desc.push(l);
+      });
+      return { title: title, description: desc.join(" "), tags: tags, price: "" };
+    }).filter(Boolean);
+  }
+
+  function parseListings(text) {
+    var trimmed = text.trim();
+    if (!trimmed) return [];
+    var firstLine = trimmed.split(/\r?\n/)[0];
+    if (/,/.test(firstLine) && /title|name|description|tags/i.test(firstLine) && !/^tags?\s*:/i.test(firstLine)) {
+      var csv = fromCSV(trimmed);
+      if (csv.length) return csv;
+    }
+    return fromBlocks(trimmed);
+  }
+
+  function brandHits(p) {
+    var hits = [];
+    var fields = [["title", p.title], ["description", p.description], ["tags", p.tags.join(", ")]];
+    fields.forEach(function (f) {
+      BRANDS.forEach(function (b) {
+        if (b[1].test(f[1])) hits.push({ term: b[0], field: f[0] });
+      });
+    });
+    var seen = {};
+    return hits.filter(function (h) {
+      var k = h.term + "|" + h.field;
+      if (seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
+
+  function duplicateTags(p) {
+    var seen = {}, dupes = [];
+    p.tags.forEach(function (t) {
+      var k = t.toLowerCase().replace(/\s+/g, " ");
+      if (seen[k]) { if (dupes.indexOf(t) < 0) dupes.push(t); } else seen[k] = 1;
+    });
+    return dupes;
+  }
+
+  function titleStuffed(p) {
+    var t = String(p.title || "");
+    var words = t.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 3; });
+    var counts = {}, repeats = 0;
+    words.forEach(function (w) { counts[w] = (counts[w] || 0) + 1; });
+    Object.keys(counts).forEach(function (k) { if (counts[k] > 1) repeats += counts[k] - 1; });
+    var seps = (t.match(/[|/]/g) || []).length;
+    return t.length > 90 || repeats >= 2 || seps >= 2;
+  }
+
+  function hasUsageTerms(p) {
+    return /personal use|commercial use|licen[cs]e|usage terms|for personal/i.test(p.description || "");
+  }
+
+  function scanListings(text) {
+    products = parseListings(text);
+    var n = products.length;
+
+    if (!n) {
+      policyOut.innerHTML = '<p class="empty" style="margin-top:16px">Nothing to read yet. Paste listings or load the sample shop above.</p>';
+      scanMeta.textContent = "";
+      renderPreview();
+      return false;
+    }
+
+    products.forEach(function (p) {
+      p.hits = brandHits(p);
+      p.dupes = duplicateTags(p);
+      p.longTags = p.tags.filter(function (t) { return t.length > 20; });
+      p.missingTags = p.tags.length === 0;
+      p.tagCount = p.tags.length;
+    });
+
+    var brandCount = products.filter(function (p) { return p.hits.length; }).length;
+    var dupCount = products.filter(function (p) { return p.dupes.length; }).length;
+    var stuffedCount = products.filter(titleStuffed).length;
+    var noTermsCount = products.filter(function (p) { return !hasUsageTerms(p); }).length;
+    var secondStore = $("#secondStore").checked;
+
+    /* the score starts at 100 and names every deduction */
+    var ded = [];
+
+    if (imgState) {
+      if (!imgState.isPin) {
+        ded.push({
+          key: "pin", pts: 25,
+          title: "No 2:3 vertical pin asset detected (4:3 listing mockup only)",
+          why: "The image checked in step 01 is " + imgState.shapeLabel + ". A pin needs its own 2:3 file; a landscape listing image is cropped at the sides in the feed.",
+          fix: "Export a 1000 x 1500 px (2:3) cover with clear value text for Pinterest.",
+          quick: "Create 2:3 vertical Pinterest pins first (25 points off your risk)."
+        });
+      }
+    } else {
+      ded.push({
+        pts: 0, pending: true,
+        title: "Image not checked yet",
+        why: "Two rows of this score come from one listing image: its shape and its protection.",
+        fix: "Drop an image in step 01, then press Check my listings again."
+      });
+    }
+
+    if (stuffedCount) {
+      ded.push({
+        key: "title", pts: 20,
+        title: "Repetitive or keyword-stuffed title structure",
+        why: stuffedCount + " of " + n + " titles read like a keyword list rather than a product name. In a feed, only the first 40 characters or so get read.",
+        fix: "Separate the product name from the search words: name first, tags in the tag field.",
+        quick: "Rewrite the first three titles as product name first, keywords second (20 points off your risk)."
+      });
+    }
+
+    if (!secondStore) {
+      ded.push({
+        key: "channel", pts: 15,
+        title: "High single-channel reliance (100% Etsy-dependent catalog)",
+        why: "Every listing in this file lives on Etsy, and no second store is confirmed. If the shop is restricted or closed, the catalog stays here.",
+        fix: "Mirror the top 10 to 25 evergreen items to Gumroad or Payhip as an owned backup.",
+        quick: "Open one Gumroad or Payhip draft with your top three listings (15 points off your risk)."
+      });
+    }
+
+    if (noTermsCount) {
+      var hiRes = imgState && imgState.longest >= 2000;
+      ded.push({
+        key: "terms", pts: 12,
+        title: "Unprotected high-res preview or missing usage terms",
+        why: noTermsCount + " of " + n + " descriptions do not say what the buyer may do with the file" + (hiRes ? ", and the image checked is a full-resolution file with no readable mark" : "") + ".",
+        fix: "Keep the high-res file behind the purchase and state personal or commercial use in the description.",
+        quick: "Add one usage-terms line to the description of your top listing (12 points off your risk)."
+      });
+    }
+
+    if (brandCount) {
+      ded.push({
+        key: "brand", pts: 10,
+        title: "Trademark pattern in " + brandCount + " listing" + (brandCount === 1 ? "" : "s"),
+        why: "Names like these bring a listing to a rights holder's attention, and a listing can be hidden while a claim is reviewed.",
+        fix: "Take the name out of the title and tags, and describe the style instead: colour, era, subject.",
+        quick: "Remove the brand wording from the listing it appears in (10 points off your risk)."
+      });
+    }
+
+    var lost = ded.reduce(function (sum, d) { return sum + d.pts; }, 0);
+    /* the gauge is a risk score: the named deductions add up to it */
+    var total = Math.min(100, lost);
+    var measured = ded.filter(function (d) { return !d.pending; }).length;
+    var topDed = ded.filter(function (d) { return !d.pending && d.pts > 0; })
+      .sort(function (a, b) { return b.pts - a.pts; })[0];
+
+    var band, bandText, color;
+    if (total <= 25) {
+      band = "Low risk"; color = "#3F6B4F";
+      bandText = "Nothing here blocks a second storefront. Keep a current export of the shop and a 2:3 version of your best images.";
+    } else if (total <= 45) {
+      band = "Some exposure"; color = "#8A6414";
+      bandText = "The shop can move today, but the items above would cost you reach or exposure on the second channel.";
+    } else if (total <= 65) {
+      band = "Needs a pass"; color = "#8A6414";
+      bandText = "More than one item is working against you. Fix the top two first; they are usually the same afternoon's work.";
+    } else {
+      band = "Fix before moving"; color = "#8F3B22";
+      bandText = "Several items are working against the shop at once. Take the top fix first, then work down the list before the second storefront goes live.";
+    }
+
+    if (!measured) bandText += " The image has not been checked yet, so this number covers the listings only.";
+
+    var dash = 270.2;
+    var offset = (dash * (1 - total / 100)).toFixed(1);
+
+    var dedHtml = ded.map(function (d) {
+      return '<div class="ded' + (d.pending ? " pending" : "") + '">' +
+        '<span class="dp">' + (d.pending ? "?" : "-" + d.pts) + '</span>' +
+        '<div><h4>' + d.title + '</h4>' +
+        '<p>' + d.why + '</p>' +
+        '<p class="fix"><b>Fix</b>' + d.fix + '</p></div>' +
+      '</div>';
+    }).join("");
+
+    policyOut.innerHTML =
+      '<div class="stat-row">' +
+        '<span class="stat">Listings read<b>' + n + '</b></span>' +
+        '<span class="stat">With a brand name<b>' + brandCount + '</b></span>' +
+        '<span class="stat">With duplicate tags<b>' + dupCount + '</b></span>' +
+      '</div>' +
+      '<div class="score-wrap">' +
+        '<div class="gauge">' +
+          '<svg viewBox="0 0 200 112" role="img" aria-label="Second store risk score: ' + total + ' out of 100">' +
+            '<path class="g-track" d="M14 100 A86 86 0 0 1 186 100"></path>' +
+            '<path class="g-fill" style="stroke:' + color + ';stroke-dashoffset:' + offset + '" d="M14 100 A86 86 0 0 1 186 100"></path>' +
+          '</svg>' +
+          '<div class="g-num"><b>' + total + '</b><span>/ 100</span></div>' +
+        '</div>' +
+        '<div class="score-copy">' +
+          '<p class="sec-num" style="margin-bottom:6px">Second-store risk score · ' + band + '</p>' +
+          '<h3>' + band + '</h3>' +
+          '<p>' + bandText + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ded-wrap">' +
+        '<h3>What cost you points</h3>' +
+        '<p class="tiny">Each deduction is a named item with its own one-line fix. Pattern-based practical check, not legal advice.</p>' +
+        (dedHtml || '<p class="empty">No deductions. The listings you checked are in good shape to move.</p>') +
+      '</div>' +
+      (topDed ? '<p class="top-fix"><b>Top quick fix</b>' + topDed.quick + ' Fix this one before the rest.</p>' : "");
+
+    /* trademark block */
+    var hitRows = [];
+    products.forEach(function (p, i) {
+      p.hits.forEach(function (h) {
+        hitRows.push('<div class="issue"><span class="i-mark">!</span><div><b>' + esc(h.term) + '</b> in the ' + h.field +
+          ' of listing ' + (i + 1) + '<span class="i-where">' + esc(clamp(p.title, 70)) + '</span></div></div>');
+      });
+    });
+
+    var tagRows = [];
+    products.forEach(function (p, i) {
+      p.dupes.forEach(function (t) {
+        tagRows.push('<div class="issue"><span class="i-mark">2×</span><div><b>' + esc(t) + '</b> appears twice in the tags<span class="i-where">' + esc(clamp(p.title, 70)) + '</span></div></div>');
+      });
+      p.longTags.forEach(function (t) {
+        tagRows.push('<div class="issue"><span class="i-mark">' + t.length + '</span><div><b>' + esc(t) + '</b> is over 20 characters. Etsy cuts tags at 20.<span class="i-where">' + esc(clamp(p.title, 70)) + '</span></div></div>');
+      });
+      if (p.missingTags) {
+        tagRows.push('<div class="issue"><span class="i-mark">0</span><div>No tags found for this listing<span class="i-where">' + esc(clamp(p.title, 70)) + '</span></div></div>');
+      }
+      if (p.tagCount > 13) {
+        tagRows.push('<div class="issue"><span class="i-mark">' + p.tagCount + '</span><div>More than 13 tags. Etsy takes 13 per listing, so the extras do not show.<span class="i-where">' + esc(clamp(p.title, 70)) + '</span></div></div>');
+      }
+    });
+
+    policyOut.insertAdjacentHTML("beforeend",
+      '<div class="issue-block">' +
+        '<h3>Trademark patterns</h3>' +
+        '<p class="tiny">Plain-text matches against a list of names that sellers most often run into. A match is a reason to look, not a verdict. A licence, a parody exception or a generic use can all be legitimate.</p>' +
+        (hitRows.length ? hitRows.slice(0, 40).join("") : '<p class="empty">No brand names matched in the titles, tags or descriptions you gave.</p>') +
+        (hitRows.length > 40 ? '<p class="tiny">Showing 40 of ' + hitRows.length + ' matches.</p>' : "") +
+      '</div>' +
+      '<div class="issue-block" style="margin-top:28px">' +
+        '<h3>Tags</h3>' +
+        '<p class="tiny">Duplicate tags, tags over 20 characters and missing tags. All three are quick to fix in the listing editor.</p>' +
+        (tagRows.length ? tagRows.slice(0, 40).join("") : '<p class="empty">No duplicate or overlong tags found.</p>') +
+      '</div>');
+
+    scanMeta.textContent = n + " listing" + (n === 1 ? "" : "s") + " read in this tab";
+    lastAnalysis = { count: n };
+    renderPreview();
+    return true;
+  }
+
+  $("#btnScan").addEventListener("click", function () {
+    if (!scanListings(csvText.value)) {
+      csvText.focus();
+    }
+  });
+
+  csvFile.addEventListener("change", function () {
+    var f = csvFile.files && csvFile.files[0];
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) {
+      csvName.textContent = "That file is over 8 MB. Paste only the listings you need.";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      csvText.value = String(reader.result || "");
+      csvName.textContent = f.name;
+      scanListings(csvText.value);
+    };
+    reader.onerror = function () { csvName.textContent = "That file could not be read. Paste the text instead."; };
+    reader.readAsText(f);
+  });
+
+  /* sample shop: a GoodNotes planner seller, the shop this check was written for */
+  var SAMPLE = [
+    ["Digital Daily Planner | GoodNotes & iPad PDF | Hyperlinked Notion Alternative Minimalist Productivity Printable Undated Aesthetic Instant Download",
+     "A clean, hyperlinked digital planner built for distraction-free daily focus on iPad and tablet apps like GoodNotes. Designed for daily planning, weekly priorities, notes, and habit tracking in one place. Hyperlinked navigation tabs for quick switching without endless scrolling. Undated layout so you can start any day or reuse it year after year. Instant digital download PDF, compatible with GoodNotes, Notability and most PDF annotation apps.",
+     "digital planner, goodnotes planner, ipad planner, daily planner, hyperlinked planner, undated planner, productivity, printable planner, minimalist planner, planner pdf", "12.00"],
+    ["Aesthetic Habit & Mood Tracker Bundle | GoodNotes & PDF | Daily Wellness Journal | Printable Insert",
+     "A habit and mood tracker for a calmer daily routine. Two page styles and four sizes.",
+     "habit tracker, mood tracker, goodnotes, wellness journal, printable insert, habit tracker, digital journal, self care", "8.00"],
+    ["Weekly Meal & Grocery Digital Planner | iPad & Tablet | Hyperlinked PDF | Minimalist Kitchen Organiser",
+     "A weekly meal plan with a grocery list that fills in on the same page. Undated, reusable.",
+     "meal planner, grocery list, digital planner, ipad planner, kitchen organiser, weekly planner, printable, meal planner", "9.00"],
+    ["Minimalist Study & Semester Planner | Hyperlinked PDF | Student Digital Planner | iPad GoodNotes",
+     "A semester planner with assignment and exam pages. One page per week, undated.",
+     "study planner, student planner, semester planner, goodnotes, ipad planner, academic planner, printable", "11.00"],
+    ["Wedding Planning Digital Planner | iPad & GoodNotes | Checklist and Budget Pages | Printable PDF",
+     "A wedding plan with a checklist, budget and vendor pages. Undated and reusable.",
+     "wedding planner, digital planner, goodnotes, budget planner, checklist, printable, wedding planner", "14.00"],
+    ["Daily Journal Digital Pages | GoodNotes | Minimal Lined and Dotted Templates | Printable PDF",
+     "Lined, dotted and blank daily pages. Five paper tones.",
+     "digital journal, journal pages, goodnotes, lined paper, dotted paper, printable, journaling", "6.00"],
+    ["Small Business Order Tracker | Google Sheets and Excel | Sales and Stock Log",
+     "An order log with sales, stock and a monthly summary tab. Formula-only, no macros.",
+     "order tracker, small business, google sheets, excel, sales tracker, stock log, bookkeeping", "15.00"],
+    ["Cleaning Schedule Printable | Weekly and Monthly Checklist | Minimalist Home Binder",
+     "A cleaning plan with weekly and monthly checklists. Two sizes.",
+     "cleaning schedule, home binder, printable, checklist, weekly cleaning, monthly cleaning, organisation", "4.50"],
+    ["Budget Planner Printable | Monthly and Yearly Overview | Sinking Funds | Minimal Design",
+     "A monthly budget with a yearly overview and sinking fund pages. Undated.",
+     "budget planner, monthly budget, sinking funds, printable, finance tracker, yearly overview", "7.00"],
+    ["Fitness and Workout Tracker | Printable Gym Log | Weekly Progress Pages",
+     "A workout log with weekly progress pages. Two layouts.",
+     "fitness tracker, workout log, gym planner, printable, progress tracker, fitness tracker", "5.50"],
+    ["Recipe Card Printable | 4x6 and A5 | Minimal Kitchen Binder Pages",
+     "Recipe cards in two sizes with a matching index page.",
+     "recipe cards, printable, kitchen binder, 4x6, a5, recipe card, cooking", "3.50"],
+    ["Minimalist Desktop Wallpaper Pack | 12 Monthly Backgrounds | Pastel and Neutral",
+     "Twelve monthly wallpapers for desktop and tablet, in pastel and neutral tones.",
+     "desktop wallpaper, wallpaper pack, monthly wallpapers, minimalist, pastel, tablet wallpaper", "5.00"]
+  ];
+
+  function q(s) { return '"' + String(s).replace(/"/g, '""') + '"'; }
+  function sampleCSV() {
+    return "Title,Description,Tags,Price\n" + SAMPLE.map(function (r) {
+      return r.map(q).join(",");
+    }).join("\n");
+  }
+
+  function loadSample() {
+    csvText.value = sampleCSV();
+    csvName.textContent = "sample-shop.csv";
+    scanListings(csvText.value);
+    document.getElementById("policy").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("#btnSample").addEventListener("click", loadSample);
+  var s2 = $("#btnSample2");
+  if (s2) s2.addEventListener("click", loadSample);
+  $("#btnClear").addEventListener("click", function () {
+    csvText.value = ""; csvFile.value = ""; csvName.textContent = "";
+    products = []; lastAnalysis = null;
+    policyOut.innerHTML = ""; scanMeta.textContent = "";
+    renderPreview();
+  });
+
+  /* ------------------------------------------------------- 03 migration preview */
+
+  var previewOut = $("#previewOut");
+
+  function cleanTitle(t) {
+    var segs = String(t).split(/\s*[|•]\s*/).filter(function (s) { return s.trim(); });
+    var core = (segs[0] || t).replace(/\s+/g, " ").trim();
+    /* a short first segment plus a format or app segment reads better in brackets */
+    for (var i = 1; i < segs.length && core.length < 60; i++) {
+      var seg = segs[i].trim();
+      if (seg.length <= 30 && /goodnotes|notability|notion|ipad|tablet|pdf|printable|svg|png|jpe?g|sheets|excel/i.test(seg)) {
+        core += " (" + seg + ")";
+        break;
+      }
+    }
+    core = core.replace(/\s+,/g, ",").trim();
+    return clamp(core, 70);
+  }
+
+  function sentences(text) {
+    return String(text || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function bullets(p) {
+    var out = [];
+    sentences(p.description).slice(1).forEach(function (s) {
+      if (s.length >= 18 && s.length <= 130 && out.length < 4) out.push(s.replace(/\.$/, ""));
+    });
+    if (!out.length) {
+      sentences(p.description).forEach(function (s) {
+        if (s.length >= 18 && s.length <= 130 && out.length < 3) out.push(s.replace(/\.$/, ""));
+      });
+    }
+    if (!out.length) {
+      p.tags.slice(0, 3).forEach(function (t) {
+        if (out.length < 3) out.push("Includes " + t.replace(/^\w/, function (c) { return c.toLowerCase(); }));
+      });
+    }
+    if (!out.length) out.push("Add two or three lines about what the buyer receives");
+    return out;
+  }
+
+  function formatLine(p) {
+    var t = p.tags.map(function (x) { return x.toLowerCase(); }).join(" ");
+    var bits = [];
+    if (/pdf/.test(t) || /pdf/.test(p.description)) bits.push("PDF");
+    if (/jpe?g|png/.test(t) || /jpe?g|png/.test(p.description)) bits.push("JPG");
+    if (/300\s?dpi/.test(p.description.toLowerCase())) bits.push("300 DPI");
+    if (/size|ratio/.test(t)) bits.push("sized set");
+    return bits.length ? bits.join(" · ") : "instant digital download";
+  }
+
+  function pinTitle(p) {
+    var t = cleanTitle(p.title).replace(/…$/, "");
+    return clamp(t, 95);
+  }
+
+  function pinDesc(p) {
+    var first = sentences(p.description)[0] || "";
+    var tags = p.tags.slice(0, 4).map(function (t) {
+      return "#" + t.toLowerCase().replace(/[^a-z0-9]+/g, "");
+    }).filter(function (t) { return t.length > 2; });
+    var parts = [];
+    parts.push(cleanTitle(p.title).replace(/…$/, "").replace(/\.$/, "") + ".");
+    if (first) parts.push(first);
+    parts.push("Digital download, " + formatLine(p) + ".");
+    parts.push(tags.join(" "));
+    return parts.join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function previewText(p) {
+    return [
+      "SECOND STORE PREVIEW",
+      "",
+      "BEFORE (Etsy)",
+      p.title,
+      "Tags: " + p.tags.join(", "),
+      "",
+      "AFTER: GUMROAD OR PAYHIP",
+      "Title: " + cleanTitle(p.title),
+      "Summary: " + (sentences(p.description)[0] || "Add one line about what the buyer receives.").slice(0, 160),
+      "What buyers get:",
+      bullets(p).map(function (b) { return "- " + b; }).join("\n"),
+      "Deliverables: Instant download · " + formatLine(p) + " · opens on phone, tablet and desktop",
+      "Licence: personal use. Resale or redistribution not included.",
+      "",
+      "AFTER: PINTEREST",
+      "Pin title: " + pinTitle(p),
+      "Description: " + pinDesc(p),
+      "Board: " + boardIdea(p),
+      "Image: 1000 x 1500 px, 2:3",
+      "",
+      "Reviewed line by line before publishing."
+    ].join("\n");
+  }
+
+  function boardIdea(p) {
+    var t = (p.tags.join(" ") + " " + p.title).toLowerCase();
+    if (/nursery|baby|kids|child/.test(t)) return "Nursery and kids wall art";
+    if (/planner|journal|sticker|stationery/.test(t)) return "Planner and journal printables";
+    if (/wedding|bridal|engagement/.test(t)) return "Wedding printables";
+    if (/cross stitch|embroidery|stitch pattern/.test(t)) return "Cross stitch patterns";
+    if (/svg|clip ?art|cut file/.test(t)) return "SVG and cut files";
+    return "Digital downloads for small shops";
+  }
+
+  function renderPreview() {
+    if (!products.length) {
+      previewOut.innerHTML = '<p class="empty">Run step 02 first, or <button class="btn small ghost" type="button" id="btnSample3" style="margin-left:6px">load the sample shop</button></p>';
+      var s3 = $("#btnSample3");
+      if (s3) s3.addEventListener("click", loadSample);
+      return;
+    }
+
+    var p = products[0];
+    var rest = products.slice(1);
+    var lo = Math.max(1, Math.round(rest.length * 25 / 60));
+    var hi = Math.max(lo + 1, Math.round(rest.length * 45 / 60));
+
+    previewOut.innerHTML =
+      '<p class="tiny" style="margin:0 0 4px">Listing 1 of ' + products.length + ' · free preview · your Etsy copy stays exactly as it is</p>' +
+      '<div class="ba">' +
+        '<div class="ba-col">' +
+          '<h4 class="ba-h">Before · your Etsy listing</h4>' +
+          '<p class="lbl">Title</p>' +
+          '<p class="val">' + esc(p.title) + '</p>' +
+          '<p class="lbl">Tags (' + p.tags.length + ')</p>' +
+          (p.tags.length ? '<div class="chips">' + p.tags.map(function (t) {
+            var dup = p.dupes.some(function (d) { return d.toLowerCase() === t.toLowerCase(); });
+            return '<span class="chip' + (dup ? " dup" : "") + '">' + esc(t) + '</span>';
+          }).join("") + '</div>' : '<p class="val">No tags in this listing.</p>') +
+          '<p class="lbl">Description</p>' +
+          '<p class="val">' + esc(clamp(p.description, 240) || "No description given.") + '</p>' +
+          (p.price ? '<p class="lbl">Price</p><p class="val">' + esc(p.price) + '</p>' : "") +
+        '</div>' +
+        '<div class="ba-arrow" aria-hidden="true">&#8594;</div>' +
+        '<div class="ba-col after">' +
+          '<h4 class="ba-h">After · second store draft</h4>' +
+          '<p class="lbl">Gumroad or Payhip title</p>' +
+          '<p class="val serif">' + esc(cleanTitle(p.title)) + '</p>' +
+          '<p class="lbl">Summary line</p>' +
+          '<p class="val">' + esc((sentences(p.description)[0] || "Add one line about what the buyer receives.").slice(0, 160)) + '</p>' +
+          '<p class="lbl">What buyers get</p>' +
+          '<ul>' + bullets(p).map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + '</ul>' +
+          '<p class="lbl">Deliverables</p>' +
+          '<p class="val">Instant download · ' + esc(formatLine(p)) + ' · opens on phone, tablet and desktop<br>Licence: personal use, no resale</p>' +
+          '<div class="pin-block">' +
+            '<h4 class="ba-h">Pinterest pin <span class="tag ok">2:3</span></h4>' +
+            '<p class="lbl">Pin title</p>' +
+            '<p class="val serif" style="font-size:18px">' + esc(pinTitle(p)) + '</p>' +
+            '<p class="lbl">Pin description</p>' +
+            '<p class="val">' + esc(pinDesc(p)) + '</p>' +
+            '<p class="lbl">Board direction</p>' +
+            '<p class="val">' + esc(boardIdea(p)) + '. A board the buyer would follow, not a folder of your own products.</p>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="copy-row">' +
+        '<button class="btn small" type="button" id="btnCopyPrev">Copy the preview</button>' +
+        '<button class="btn small ghost" type="button" id="btnDownloadPrev">Download as .txt</button>' +
+        '<span class="copy-msg" id="copyMsg" aria-live="polite"></span>' +
+      '</div>' +
+      '<div class="time-note">' +
+        (rest.length ?
+          '<b>' + lo + ' to ' + hi + ' hours</b><span>for the other ' + rest.length + ' listing' + (rest.length === 1 ? "" : "s") + ' done by hand, at 25 to 45 minutes each for the title, tags and description pass</span>' :
+          '<b>One listing</b><span>is the whole shop. The kit is for when it grows past a handful of products.</span>') +
+      '</div>' +
+      '<div class="locked-wrap">' +
+        '<div class="locked-bar">' +
+          '<p><b>' + (rest.length ? rest.length + " more listing" + (rest.length === 1 ? "" : "s") : "The rest of the shop") + '</b> ' +
+          (rest.length ? "stays locked in this free preview." : "gets the same treatment in the kit.") + '</p>' +
+          '<span class="spacer"></span>' +
+          '<a class="btn small" href="https://kkotthreads.gumroad.com/l/second-store-kit" target="_blank" rel="noopener">Unlock with the $29 kit &#8594;</a>' +
+        '</div>' +
+        (rest.length ?
+          '<ul class="locked-list">' + rest.slice(0, 3).map(function (r, i) {
+            return '<li><span class="n">' + String(i + 2).padStart(2, "0") + '</span><span class="t">' + esc(r.title) + '</span><span class="lk"><span class="lk-ico">&#128274;</span> Locked</span></li>';
+          }).join("") + '</ul>' + (rest.length > 3 ? '<p class="lock-more">Remaining ' + (rest.length - 3) + ' listings stay locked. Unlock with the Self-Setup Kit ($29) or the Done-For-You Setup ($99).</p>' : '') : "") +
+      '</div>';
+
+    $("#btnCopyPrev").addEventListener("click", function () {
+      var text = previewText(products[0]);
+      var msg = $("#copyMsg");
+      function done(ok) { msg.textContent = ok ? "Copied. Review every line before you publish." : "The browser blocked the clipboard. Use Download instead."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+
+    $("#btnDownloadPrev").addEventListener("click", function () {
+      var blob = new Blob([previewText(products[0])], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "second-store-preview.txt";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      var msg = $("#copyMsg");
+      if (msg) msg.textContent = "Saved as second-store-preview.txt.";
+    });
+  }
+
+  /* start with an empty preview state */
+  renderPreview();
+})();
+</script>
+</body>
+</html>
